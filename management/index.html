@@ -1,4 +1,48 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#8bc53f"><title>Management | Tyler Nicholas Foundation</title><link rel="icon" href="assets/mark.png"><link rel="stylesheet" href="portal.css?v=2"><script type="module" src="portal.js?v=2"></script></head><body>
-<main id="auth"><div class="login-card"><div class="restricted"><span class="dot"></span> MANAGEMENT ONLY</div><img class="login-logo" src="assets/logo.png" alt="Tyler Nicholas Foundation"><h1 id="auth-title">Management Portal</h1><p id="auth-intro" class="muted">Sign in to your authorised Foundation account.</p><div id="auth-content"><p>Connecting securely…</p><noscript>JavaScript is required.</noscript></div><p id="auth-error" class="error" role="alert" hidden></p><div class="login-foot"><a href="/">Return to website</a><span>Restricted access</span></div></div><footer>© Tyler Nicholas Foundation · Authorised personnel only</footer></main>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#cfd8af"><title>Management Login | Tyler Nicholas Foundation</title><link rel="icon" href="assets/mark.png"><link rel="stylesheet" href="portal.css?v=2.1"><script type="module" src="portal.js?v=2.1"></script></head><body>
+<main id="auth" class="login-screen">
+  <div class="login-float">
+    <section class="login-box" aria-label="Management login">
+      <h1>MANAGEMENT LOGIN</h1>
+
+      <section id="login-panel" class="auth-panel-current">
+        <form id="login-form" class="login-form-static">
+          <label class="line-field"><span>Email ID</span><input id="email" type="email" autocomplete="username" placeholder="" required></label>
+          <label class="line-field"><span>Password</span><input id="password" type="password" autocomplete="current-password" placeholder="" required></label>
+          <button id="login-button" type="submit" class="ghost-action">LOGIN</button>
+        </form>
+        <button id="forgot-password-button" type="button" class="forgot-link">Forgot password?</button>
+      </section>
+
+      <section id="mfa-panel" hidden>
+        <div class="mfa-title">TWO-FACTOR AUTHENTICATION</div>
+        <p class="mfa-copy">Enter the current code from your authenticator application.</p>
+        <form id="mfa-form" class="login-form-static">
+          <label class="line-field"><span>Authenticator</span><select id="factor-select"></select></label>
+          <label class="line-field"><span>Verification Code</span><input id="mfa-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+          <button type="submit" class="ghost-action">VERIFY LOGIN</button>
+        </form>
+        <button id="mfa-back-button" type="button" class="forgot-link">Back to login</button>
+      </section>
+
+      <section id="mfa-setup-panel" hidden>
+        <div class="mfa-title">SET UP AUTHENTICATOR</div>
+        <p class="mfa-copy">Set up your authenticator to access the Management Portal.</p>
+        <button id="enroll-button" type="button" class="ghost-action">START SETUP</button>
+        <div id="setup-details" hidden>
+          <img id="mfa-qr" class="qr" alt="Authenticator QR code" hidden>
+          <div id="setup-secret" class="secret"></div>
+          <form id="enroll-form" class="login-form-static compact-form">
+            <label class="line-field"><span>Authenticator Code</span><input id="enroll-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+            <button type="submit" class="ghost-action">VERIFY & CONTINUE</button>
+          </form>
+        </div>
+        <button id="auth-signout" type="button" class="forgot-link" hidden>Sign out</button>
+      </section>
+
+      <p id="auth-error" class="error" role="alert" hidden></p>
+    </section>
+  </div>
+  <footer class="login-footer">© <span id="login-year"></span> Tyler Nicholas Foundation</footer>
+</main>
 <div id="app" hidden><header class="mast"><div class="mast-inner"><a href="#overview" class="brand"><img src="assets/mark.png" alt="TNF"><div><strong>Tyler Nicholas Foundation</strong><small>MANAGEMENT PORTAL</small></div></a><div class="toolbar"><button id="search" class="icon-btn" title="Search portal" aria-label="Search portal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.7" cy="10.7" r="6.7"/><path d="m16 16 4.2 4.2"/></svg></button><button id="theme" class="icon-btn" aria-label="Toggle appearance"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.2 15.3A8.7 8.7 0 0 1 8.7 3.8 8.8 8.8 0 1 0 20.2 15.3Z"/></svg></button><button id="alerts" class="icon-btn" aria-label="Notifications"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="unread" hidden></span></button><button id="profile" class="profile-button" aria-label="Account settings"><span id="avatar" class="avatar">TN</span><span id="profile-name"></span></button></div></div><nav id="nav" aria-label="Main navigation"></nav></header><main id="workspace" class="workspace" tabindex="-1"></main><footer class="app-footer"><span>© Tyler Nicholas Foundation</span><span>Management only · Secure session</span><a href="/" target="_blank" rel="noopener">Public website ↗</a></footer></div>
 <dialog id="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button id="dialog-close" class="icon-btn" aria-label="Close">×</button></div><div id="dialog-content"></div></dialog><div id="toast" role="status" aria-live="polite" hidden></div></body></html>
