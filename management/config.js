@@ -6,5 +6,5 @@ export const CONFIG = Object.freeze({
     WEBSITE_URL: "https://tyler-nicholas-foundation.online",
     CHAIRMAN_EMAIL: "chairman@tyler-nicholas-foundation.online",
     TIMEZONE: "Indian/Mahe",
-    VERSION: "1.1.0"
+    VERSION: "2.0.0"
 });

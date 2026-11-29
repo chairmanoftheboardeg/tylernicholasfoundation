@@ -1,437 +1,62 @@
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.2/+esm";
-import { CONFIG } from "./config.js";
-
-const $ = (id) => document.getElementById(id);
-let supabase;
-let enrollmentId = null;
-let busy = false;
-let sessionEpoch = 0;
-
-function notify(message = "", type = "") {
-    const node = $("notification");
-    node.textContent = message;
-    node.className = `notification ${type}`.trim();
-}
-
-function unwrap(result) {
-    if (result?.error) throw result.error;
-    return result?.data;
-}
-
-function setHidden(id, state) {
-    $(id).hidden = state;
-}
-
-function hideAuthViews() {
-    setHidden("login-form", true);
-    setHidden("mfa-setup", true);
-    setHidden("mfa-form", true);
-}
-
-function showLogin() {
-    $("auth-screen").hidden = false;
-    $("portal").hidden = true;
-    hideAuthViews();
-    setHidden("login-form", false);
-    setHidden("auth-signout", true);
-    clearEnrollment();
-}
-
-function showMfaSetup() {
-    $("auth-screen").hidden = false;
-    $("portal").hidden = true;
-    hideAuthViews();
-    setHidden("mfa-setup", false);
-    setHidden("auth-signout", false);
-}
-
-function showMfaChallenge(factors) {
-    $("auth-screen").hidden = false;
-    $("portal").hidden = true;
-    hideAuthViews();
-    const select = $("factor-select");
-    select.replaceChildren();
-    factors.forEach((factor, index) => {
-        const option = document.createElement("option");
-        option.value = factor.id;
-        option.textContent = factor.friendly_name || `Authenticator ${index + 1}`;
-        select.append(option);
-    });
-    setHidden("mfa-form", false);
-    setHidden("auth-signout", false);
-}
-
-function clearEnrollment() {
-    enrollmentId = null;
-    $("setup-secret").textContent = "";
-    $("mfa-qr").src = "";
-    $("mfa-qr").hidden = true;
-    $("setup-details").hidden = true;
-    $("enroll-code").value = "";
-    $("enroll-button").hidden = false;
-}
-
-function initializeClient() {
-    const url = CONFIG.SUPABASE_URL.replace(/\/$/, "");
-    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) {
-        throw new Error("Supabase URL must be the base project URL, not the /rest/v1 endpoint.");
-    }
-    if (!CONFIG.SUPABASE_KEY || CONFIG.SUPABASE_KEY.startsWith("sb_secret_")) {
-        throw new Error("Use a publishable or anon key only.");
-    }
-
-    supabase = createClient(url, CONFIG.SUPABASE_KEY, {
-        auth: {
-            persistSession: true,
-            autoRefreshToken: true,
-            detectSessionInUrl: true,
-            storage: window.sessionStorage,
-            storageKey: "tnf-management-auth"
-        }
-    });
-}
-
-async function run(task) {
-    if (busy) return;
-    busy = true;
-    document.querySelectorAll("button, input, select, textarea").forEach(el => el.disabled = true);
-    notify("");
-    try {
-        await task();
-    } catch (error) {
-        console.error(error);
-        notify(error?.message || "The request could not be completed.", "error");
-    } finally {
-        document.querySelectorAll("button, input, select, textarea").forEach(el => el.disabled = false);
-        busy = false;
-    }
-}
-
-async function hasPermission(code) {
-    try {
-        return unwrap(await supabase.rpc("tnf_has_permission", { p_code: code })) === true;
-    } catch {
-        return false;
-    }
-}
-
-async function getStaffProfile() {
-    const result = await supabase.rpc("tnf_my_profile");
-    const data = unwrap(result);
-    if (Array.isArray(data)) return data[0] || null;
-    return data || null;
-}
-
-async function checkAccess() {
-    const user = unwrap(await supabase.auth.getUser()).user;
-    if (!user) throw new Error("Authentication required.");
-
-    const profile = await getStaffProfile();
-    if (!profile || profile.active !== true) {
-        throw new Error("Your Foundation account is not authorised.");
-    }
-
-    const assurance = unwrap(await supabase.auth.mfa.getAuthenticatorAssuranceLevel());
-    return { user, profile, assurance };
-}
-
-async function routeSession() {
-    const currentEpoch = ++sessionEpoch;
-    const sessionResult = unwrap(await supabase.auth.getSession());
-    if (!sessionResult.session) {
-        showLogin();
-        return;
-    }
-
-    const { user, profile, assurance } = await checkAccess();
-    if (currentEpoch !== sessionEpoch) return;
-
-    if (assurance.currentLevel === "aal2") {
-        await loadDashboard(user, profile, currentEpoch);
-        if (currentEpoch !== sessionEpoch) return;
-        $("auth-screen").hidden = true;
-        $("portal").hidden = false;
-        showPage("overview");
-        notify("");
-        return;
-    }
-
-    const factors = unwrap(await supabase.auth.mfa.listFactors());
-    const verified = (factors?.totp || []).filter(x => x.status === "verified");
-    if (verified.length) showMfaChallenge(verified);
-    else showMfaSetup();
-}
-
-function formatDate(value) {
-    if (!value) return "—";
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return "—";
-    return new Intl.DateTimeFormat("en-GB", {
-        timeZone: CONFIG.TIMEZONE,
-        dateStyle: "medium",
-        timeStyle: "short"
-    }).format(date);
-}
-
-function updateClock() {
-    $("seychelles-clock").textContent = `${formatDate(new Date())} · Seychelles`;
-}
-
-async function countRows(table, column = "id", filter = null) {
-    let query = supabase.from(table).select(column, { count: "exact", head: true });
-    if (filter) query = query.eq(filter.column, filter.value);
-    const { count, error } = await query;
-    if (error) return "—";
-    return count ?? 0;
-}
-
-function addStat(label, value) {
-    const card = document.createElement("div");
-    card.className = "stat-card";
-    card.innerHTML = `<span class="stat-label">${label}</span><strong class="stat-value">${value}</strong>`;
-    $("statistics").append(card);
-}
-
-async function loadActivity(epoch) {
-    const panel = $("activity-panel");
-    const body = $("activity-body");
-    body.replaceChildren();
-
-    try {
-        const logs = unwrap(await supabase.rpc("tnf_read_audit", { p_limit: 10 }));
-        if (epoch !== sessionEpoch) return;
-        if (!Array.isArray(logs) || !logs.length) {
-            const row = document.createElement("tr");
-            row.innerHTML = '<td colspan="3">No recent activity.</td>';
-            body.append(row);
-            panel.hidden = false;
-            return;
-        }
-
-        logs.forEach(log => {
-            const row = document.createElement("tr");
-            row.innerHTML = `
-                <td>${log.operation || "—"}</td>
-                <td>${log.table_name || "—"}</td>
-                <td>${formatDate(log.happened_at)}</td>
-            `;
-            body.append(row);
-        });
-        panel.hidden = false;
-    } catch {
-        panel.hidden = true;
-    }
-}
-
-async function loadDashboard(user, profile, epoch) {
-    const permissions = {
-        contentRead: await hasPermission("content.read"),
-        contentEdit: await hasPermission("content.edit"),
-        applicationsRead: await hasPermission("applications.read"),
-        communicationsRead: await hasPermission("communications.read"),
-        auditRead: await hasPermission("audit.read")
-    };
-
-    $("statistics").replaceChildren();
-
-    const jobs = [];
-    if (permissions.contentRead || permissions.contentEdit) {
-        jobs.push(countRows("tnf_published_content", "item_id").then(v => ["Published content", v]));
-        jobs.push(countRows("tnf_content_revisions", "id", { column: "status", value: "draft" }).then(v => ["Draft revisions", v]));
-    }
-    if (permissions.applicationsRead) jobs.push(countRows("tnf_applications").then(v => ["Applications", v]));
-    if (permissions.communicationsRead) jobs.push(countRows("tnf_enquiries").then(v => ["Enquiries", v]));
-    if (!jobs.length) jobs.push(Promise.resolve(["Secure session", "Active"]));
-
-    const results = await Promise.all(jobs);
-    if (epoch !== sessionEpoch) return;
-
-    results.forEach(([label, value]) => addStat(label, value));
-
-    const displayName = profile.display_name || user.email || "Staff Member";
-    $("welcome-title").textContent = `Welcome back, ${displayName}.`;
-    $("account-name").textContent = displayName;
-    $("account-email").textContent = user.email || "—";
-    $("sidebar-name").textContent = displayName;
-
-    const roleText = [profile.primary_role, profile.role_code, profile.role_name].find(Boolean) || "Authorised account";
-    $("sidebar-role").textContent = roleText;
-
-    if (permissions.auditRead) {
-        await loadActivity(epoch);
-    } else {
-        $("activity-panel").hidden = true;
-    }
-}
-
-function showPage(page) {
-    const isOverview = page === "overview";
-    $("overview-page").hidden = !isOverview;
-    $("security-page").hidden = isOverview;
-    $("nav-overview").classList.toggle("active", isOverview);
-    $("nav-security").classList.toggle("active", !isOverview);
-}
-
-async function logout() {
-    showLogin();
-    sessionEpoch++;
-    await supabase.auth.signOut({ scope: "local" });
-    notify("You have signed out.", "success");
-}
-
-function buildForgotTemplate() {
-    const name = $("forgot-name").value.trim();
-    const email = $("forgot-email").value.trim();
-    const role = $("forgot-role").value.trim();
-    const phone = $("forgot-phone").value.trim();
-    const reason = $("forgot-reason").value.trim();
-
-    const template = [
-        "Subject: TNF Management Portal Password Assistance Request",
-        "",
-        "Dear Chairman,",
-        "",
-        "I am requesting password assistance for my Tyler Nicholas Foundation Management Portal account.",
-        "",
-        `Full Name: ${name || "[Enter full name]"}`,
-        `Foundation Email Address: ${email || "[Enter email address]"}`,
-        `Role / Position: ${role || "[Enter role / position]"}`,
-        `Contact Number: ${phone || "[Enter contact number]"}`,
-        `Issue: ${reason || "[Explain the issue]"}`,
-        "",
-        "I confirm that this request relates to my authorised TNF account.",
-        "",
-        "Kind regards,",
-        name || "[Your full name]"
-    ].join("\n");
-
-    $("forgot-template").value = template;
-
-    const subject = encodeURIComponent("TNF Management Portal Password Assistance Request");
-    const body = encodeURIComponent(template);
-    $("send-email-link").href = `mailto:${CONFIG.CHAIRMAN_EMAIL}?subject=${subject}&body=${body}`;
-}
-
-function openForgotModal() {
-    $("forgot-email").value = $("email").value.trim();
-    buildForgotTemplate();
-    $("forgot-modal").hidden = false;
-}
-
-function closeForgotModal() {
-    $("forgot-modal").hidden = true;
-}
-
-function attachEvents() {
-    $("login-form").addEventListener("submit", (event) => {
-        event.preventDefault();
-        run(async () => {
-            const email = $("email").value.trim();
-            const password = $("password").value;
-            const result = await supabase.auth.signInWithPassword({ email, password });
-            $("password").value = "";
-            if (result.error) throw new Error("Sign-in failed. Check your credentials and try again.");
-            await routeSession();
-        });
-    });
-
-    $("enroll-button").addEventListener("click", () => run(async () => {
-        const factors = unwrap(await supabase.auth.mfa.listFactors());
-        for (const factor of (factors?.all || [])) {
-            if (factor.factor_type === "totp" && factor.status === "unverified") {
-                await supabase.auth.mfa.unenroll({ factorId: factor.id });
-            }
-        }
-
-        const data = unwrap(await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "TNF Authenticator" }));
-        enrollmentId = data.id;
-        $("setup-secret").textContent = data.totp.secret || "";
-        if (typeof data.totp.qr_code === "string" && data.totp.qr_code.startsWith("data:image")) {
-            $("mfa-qr").src = data.totp.qr_code;
-            $("mfa-qr").hidden = false;
-        }
-        $("setup-details").hidden = false;
-        $("enroll-button").hidden = true;
-        notify("Scan the QR code and enter the current six-digit code.");
-    }));
-
-    $("enroll-form").addEventListener("submit", (event) => {
-        event.preventDefault();
-        run(async () => {
-            const code = $("enroll-code").value.trim();
-            if (!enrollmentId || !/^\d{6}$/.test(code)) throw new Error("Enter a valid six-digit code.");
-            await supabase.auth.mfa.challengeAndVerify({ factorId: enrollmentId, code });
-            clearEnrollment();
-            await routeSession();
-        });
-    });
-
-    $("mfa-form").addEventListener("submit", (event) => {
-        event.preventDefault();
-        run(async () => {
-            const factorId = $("factor-select").value;
-            const code = $("mfa-code").value.trim();
-            if (!factorId || !/^\d{6}$/.test(code)) throw new Error("Enter a valid six-digit verification code.");
-            await supabase.auth.mfa.challengeAndVerify({ factorId, code });
-            $("mfa-code").value = "";
-            await routeSession();
-        });
-    });
-
-    $("change-password-form").addEventListener("submit", (event) => {
-        event.preventDefault();
-        run(async () => {
-            const password = $("new-password").value;
-            const confirm = $("confirm-password").value;
-            if (password.length < 12) throw new Error("Use at least 12 characters.");
-            if (password !== confirm) throw new Error("The passwords do not match.");
-            await supabase.auth.updateUser({ password });
-            $("new-password").value = "";
-            $("confirm-password").value = "";
-            notify("Your password has been updated.", "success");
-        });
-    });
-
-    $("refresh-button").addEventListener("click", () => run(routeSession));
-    $("nav-overview").addEventListener("click", () => showPage("overview"));
-    $("nav-security").addEventListener("click", () => showPage("security"));
-    $("quick-security").addEventListener("click", () => showPage("security"));
-    $("logout-button").addEventListener("click", () => run(logout));
-    $("auth-signout").addEventListener("click", () => run(logout));
-
-    $("forgot-password-button").addEventListener("click", openForgotModal);
-    $("close-forgot-modal").addEventListener("click", closeForgotModal);
-    $("forgot-modal").addEventListener("click", (event) => {
-        if (event.target?.dataset?.closeModal === "true") closeForgotModal();
-    });
-    ["forgot-name", "forgot-email", "forgot-role", "forgot-phone", "forgot-reason"].forEach(id => {
-        $(id).addEventListener("input", buildForgotTemplate);
-    });
-    $("copy-template").addEventListener("click", async () => {
-        buildForgotTemplate();
-        await navigator.clipboard.writeText($("forgot-template").value);
-        notify("Password assistance message copied.", "success");
-    });
-}
-
-async function init() {
-    initializeClient();
-    attachEvents();
-    updateClock();
-    setInterval(updateClock, 1000);
-
-    supabase.auth.onAuthStateChange((event, session) => {
-        if (event === "SIGNED_OUT" || (event === "TOKEN_REFRESHED" && !session)) {
-            showLogin();
-        }
-    });
-
-    showLogin();
-    await routeSession();
-}
-
-init().catch((error) => {
-    console.error(error);
-    showLogin();
-    notify(error?.message || "Unable to initialize the Management Portal.", "error");
-});
+import {CONFIG} from './config.js';
+import {installModules} from './modules.js';
+const $=id=>document.getElementById(id), E=(tag,attrs={},...children)=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(v===undefined||v===null)continue;if(k==='class')n.className=v;else if(k==='text')n.textContent=v;else if(k.startsWith('on'))n.addEventListener(k.slice(2),v);else if(k==='checked'||k==='disabled'||k==='hidden')n[k]=!!v;else n.setAttribute(k,String(v));}for(const c of children.flat(Infinity)){if(c!==null&&c!==undefined)n.append(c instanceof Node?c:document.createTextNode(String(c)));}return n;};
+const button=(text,fn,primary=false)=>E('button',{type:'button',class:'btn'+(primary?' primary':''),onclick:async e=>{const b=e.currentTarget;if(b.disabled)return;b.disabled=true;try{await fn(e);}catch(err){toast(err.message||'Request failed');}finally{b.disabled=false;}}},text);
+const unwrap=r=>{if(r.error)throw new Error(r.error.message);return r.data;};
+let db,user,staff,permissions={},prefs={},routes=[],active='overview',epoch=0,notifyTimer,clockTimer,toastTimer,lastUnread=null,audio,dragId=null,weatherCache=null;
+const defaults={theme:'light',click_sounds:false,notification_sounds:false,volume:40,reduced_motion:false,widgets:[],world_clocks:['Europe/London','Europe/Paris','Asia/Dubai','America/New_York'],weather_location:'Mahe',daily_focus:'quote'};
+const tz='Indian/Mahe', fmt=(d,opts={dateStyle:'medium',timeStyle:'short'})=>{if(!d)return '—';try{return new Intl.DateTimeFormat('en-GB',{timeZone:tz,...opts}).format(new Date(d));}catch{return '—';}}, title=s=>String(s||'').replaceAll('_',' ').replace(/\b\w/g,x=>x.toUpperCase()), dateKey=d=>new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
+const can=k=>permissions[k]===true, any=(...k)=>k.some(can), read=async(t,cols='*',filter=q=>q)=>unwrap(await filter(db.from(t).select(cols))), rpc=async(n,args={})=>unwrap(await db.rpc(n,args)), write=async(t,v,id=null,pk='id')=>{let q=id===null?db.from(t).insert(v):db.from(t).update(v).eq(pk,id);const r=unwrap(await q.select());if(!r?.length)throw new Error('No record was changed. Check permissions or refresh.');return r[0];}, upsert=async(t,v,onConflict)=>unwrap(await db.from(t).upsert(v,{onConflict}));
+const toast=(s)=>{const n=$('toast');n.textContent=s;n.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.hidden=true,5000);};
+const authError=s=>{$('auth-error').textContent=s||'';$('auth-error').hidden=!s;};
+const dialog=(heading,content)=>{$('dialog-title').textContent=heading;$('dialog-content').replaceChildren(content);if(!$('dialog').open)$('dialog').showModal();};
+const close=()=>{if($('dialog').open)$('dialog').close();};$('dialog-close').onclick=close;
+const label=(name,input)=>E('label',{},name,input);
+const input=(name,type='text',value='',attrs={})=>E(type==='textarea'?'textarea':'input',{name,type:type==='textarea'?undefined:type,value:type==='textarea'?undefined:value,...attrs},...(type==='textarea'?[value]:[]));
+const select=(name,items,value)=>{const el=E('select',{name},items.map(i=>{const [v,l]=Array.isArray(i)?i:[i,title(i)];return E('option',{value:v},l);}));if(value!==undefined&&value!==null)el.value=String(value);return el;};
+const form=(children,fn,submit='Save')=>{const f=E('form',{},children,E('button',{type:'submit',class:'btn primary'},submit));f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;try{await fn(f);}catch(err){toast(err.message||'Unable to save');}finally{b.disabled=false;}});return f;};
+const val=(f,n)=>f.elements[n]?.value??'';const safeURL=s=>{try{const u=new URL(s);return u.protocol==='https:'?u.href:null;}catch{return null;}};
+const link=(text,url)=>safeURL(url)?E('a',{href:safeURL(url),target:'_blank',rel:'noopener noreferrer'},text):E('span',{},'Unavailable');
+function beep(notification=false){if(!(notification?prefs.notification_sounds:prefs.click_sounds))return;try{audio??=new AudioContext();if(audio.state!=='running'){if(notification)return;audio.resume().catch(()=>{});}const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=notification?720:400;g.gain.setValueAtTime((prefs.volume||0)/100*.045,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.11);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.12);}catch{}}
+document.addEventListener('click',e=>{if(e.target.closest('button,a,summary')&&staff){if(prefs.notification_sounds){try{audio??=new AudioContext();if(audio.state==='suspended')audio.resume().catch(()=>{});}catch{}}beep();}});
+function clearSession(){epoch++;clearInterval(notifyTimer);clearInterval(clockTimer);lastUnread=null;staff=null;user=null;permissions={};prefs={...defaults};weatherCache=null;$('app').hidden=true;$('workspace').replaceChildren();$('nav').replaceChildren();$('avatar').textContent='TN';$('profile-name').textContent='';close();document.body.classList.remove('dark');$('auth').hidden=false;}
+async function signout(){clearSession();try{unwrap(await db.auth.signOut({scope:'local'}));}finally{showLogin();}}
+function authView(heading,intro,content){$('auth').hidden=false;$('app').hidden=true;$('auth-title').textContent=heading;$('auth-intro').textContent=intro;$('auth-content').replaceChildren(content);authError('');}
+function recovery(){const n=input('name'),m=input('email','email'),r=input('role'),issue=input('issue','textarea','I cannot access my Management Portal account.');const prepared=E('textarea',{readonly:true,rows:9});const wrapper=E('div',{},E('p',{class:'muted'},'Complete this request and send it to the Chairman. Never include a password, recovery code or authenticator key.'),label('Full name',n),label('Account email',m),label('Position',r),label('Issue',issue),label('Prepared message',prepared));const body=()=>`Dear Chairman,\n\nI request assistance accessing my TNF Management Portal account.\n\nFull name: ${n.value}\nAccount email: ${m.value}\nPosition: ${r.value}\nIssue: ${issue.value}\n\nKind regards,\n${n.value}`;const update=()=>prepared.value=body();wrapper.addEventListener('input',update);update();const check=()=>{if(!n.value.trim()||!m.value.trim()||!m.checkValidity()||!r.value.trim()||!issue.value.trim())throw new Error('Complete all request fields first.');};wrapper.append(E('div',{class:'actions'},button('Copy message',async()=>{check();await navigator.clipboard.writeText('Subject: TNF Management Portal – Password assistance\n\n'+body());toast('Message copied.');},true),button('Open email draft',()=>{check();location.href=`mailto:${CONFIG.CHAIRMAN_EMAIL}?subject=${encodeURIComponent('TNF Management Portal – Password assistance')}&body=${encodeURIComponent(body())}`;})));dialog('Password assistance',wrapper);}
+function showLogin(){const email=input('email','email','',{required:true,autocomplete:'username',placeholder:'you@example.com'}),pw=input('password','password','',{required:true,autocomplete:'current-password',placeholder:'Enter your password'});const f=form([label('Email address',email),label('Password',pw)],async()=>{authError('');try{unwrap(await db.auth.signInWithPassword({email:email.value.trim(),password:pw.value}));pw.value='';await routeAuth();}catch(e){pw.value='';authError(e.message);}},'Sign in');f.querySelector('button').classList.add('full');authView('Management Portal','Sign in to your authorised Foundation account.',E('div',{},f,E('button',{type:'button',class:'text-btn',onclick:recovery},'Forgot password?')));}
+function mfaForm(factor,setup=null){const code=input('code','text','',{inputmode:'numeric',pattern:'[0-9]{6}',maxlength:6,autocomplete:'one-time-code',required:true});const box=E('div',{});if(setup){if(setup.qr_code?.startsWith('data:image/svg+xml'))box.append(E('img',{class:'qr',src:setup.qr_code,alt:'Authenticator QR code'}));box.append(E('p',{class:'muted'},'Or enter this confidential setup key manually.'),E('div',{class:'secret'},setup.secret));}box.append(form([label('Six-digit authenticator code',code)],async()=>{authError('');try{unwrap(await db.auth.mfa.challengeAndVerify({factorId:factor,code:code.value.trim()}));code.value='';await routeAuth();}catch(e){code.value='';authError(e.message);}},'Verify and continue'),button('Sign out',signout));return box;}
+async function routeAuth(){const ticket=++epoch;const session=unwrap(await db.auth.getSession()).session;if(!session){clearSession();showLogin();return;}const u=unwrap(await db.auth.getUser()).user;const p=(await rpc('tnf_my_profile'))?.[0];if(!p?.active||p.user_id!==u.id){await signout();authError('This account is not an active Foundation staff account.');return;}const aal=unwrap(await db.auth.mfa.getAuthenticatorAssuranceLevel());if(ticket!==epoch)return;if(aal.currentLevel!=='aal2'){const f=unwrap(await db.auth.mfa.listFactors());const verified=(f.totp||[]).filter(x=>x.status==='verified');if(verified.length){const choices=select('factor',verified.map(x=>[x.id,x.friendly_name||'Authenticator']),verified[0].id);const box=E('div',{},label('Authenticator',choices),mfaForm(verified[0].id));choices.onchange=()=>box.lastChild.replaceWith(mfaForm(choices.value));authView('Verify your identity','Enter the code from your authenticator app.',box);}else{authView('Secure your account','Set up two-factor authentication before accessing the portal.',E('div',{},button('Set up authenticator',async()=>{const current=unwrap(await db.auth.mfa.listFactors());if(current.totp?.some(x=>x.status==='verified'))return routeAuth();for(const f of current.all||[]){if(f.factor_type==='totp'&&f.status==='unverified')unwrap(await db.auth.mfa.unenroll({factorId:f.id}));}const e=unwrap(await db.auth.mfa.enroll({factorType:'totp',friendlyName:'TNF Management Portal'}));authView('Set up authenticator','Scan this code using Google Authenticator or another TOTP app.',mfaForm(e.id,e.totp));},true),button('Sign out',signout)));}return;}
+const s=await rpc('tnf_portal_session');if(!s||s.user_id!==u.id){await signout();authError('Your access is unavailable. Contact the Chairman.');return;}if(ticket!==epoch)return;staff=s;user=u;const codes=['accounts.manage','audit.read','content.read','content.edit','content.review','content.publish','forms.read','forms.manage','applications.read','applications.manage','events.read','events.manage','communications.read','communications.manage','newsletter.read','newsletter.manage','fundraising.read','fundraising.manage','media.read','media.manage','documents.read','documents.manage','analytics.read','settings.manage'];const pp=await Promise.all(codes.map(async c=>[c,await rpc('tnf_has_permission',{p_code:c}).catch(()=>false)]));if(ticket!==epoch)return;permissions=Object.fromEntries(pp);prefs={...defaults,...((await read('tnf_portal_preferences','*',q=>q.eq('user_id',u.id)).catch(()=>[]))[0]||{})};if(ticket!==epoch)return;buildRoutes();applyTheme();$('profile-name').textContent=s.display_name;$('avatar').textContent=s.display_name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();if(prefs.avatar_path)db.storage.from('profile-avatars').createSignedUrl(prefs.avatar_path,3600).then(r=>{if(epoch===ticket&&!r.error&&safeURL(r.data.signedUrl))$('avatar').replaceChildren(E('img',{src:r.data.signedUrl,alt:'Profile photograph'}));});$('auth-content').replaceChildren();$('auth').hidden=true;$('app').hidden=false;renderNav();if(staff.board)rpc('tnf_record_active_day').catch(()=>{});await navigate('overview');clearInterval(notifyTimer);notifyTimer=setInterval(pollNotifications,30000);pollNotifications();}
+function applyTheme(){document.body.classList.toggle('dark',prefs.theme==='dark'||(prefs.theme==='system'&&matchMedia('(prefers-color-scheme: dark)').matches));document.body.style.scrollBehavior=prefs.reduced_motion?'auto':'';}
+async function savePrefs(p){await upsert('tnf_portal_preferences',{user_id:staff.user_id,...p},'user_id');Object.assign(prefs,p);applyTheme();}
+function route(id,group,name,description,show,render){if(show)routes.push({id,group,name,description,render});}
+const ctx={E,$,button,label,input,select,form,val,toast,dialog,close,read,rpc,write,upsert,unwrap,link,safeURL,fmt,title,can,any,route,navigate,get db(){return db;},get staff(){return staff;},get user(){return user;},get prefs(){return prefs;},savePrefs};
+function buildRoutes(){routes=[];route('overview','Overview','Overview','Personal workspace',true,dashboard);route('tasks','Workspace','My tasks','Assigned priorities and progress',true,tasks);route('calendar','Workspace','Calendar','Meetings, deadlines and local events',true,calendar);route('notifications','Workspace','Notifications','Internal administrative alerts',true,notifications);route('notes','Workspace','My notepad','Private personal notes',true,notes);route('achievements','Workspace','Achievements','Board-wide contributions',staff.board,achievements);route('account','Administration','My account & settings','Profile, preferences and password',true,account);installModules(ctx);}
+function renderNav(){const nav=$('nav');nav.replaceChildren();for(const group of ['Overview','Workspace','Website','Operations','People','Finance','Administration'].filter(g=>routes.some(r=>r.group===g))){const rr=routes.filter(r=>r.group===group);if(group==='Overview'){nav.append(E('button',{class:'nav-link',onclick:()=>navigate('overview'),'data-route':'overview'},'Overview'));continue;}const d=E('details',{},E('summary',{},group+' ▾'),E('div',{class:'dropdown'},rr.map(r=>E('button',{onclick:()=>{d.open=false;navigate(r.id);},'data-route':r.id},r.name))));d.addEventListener('toggle',()=>{if(d.open)nav.querySelectorAll('details').forEach(x=>{if(x!==d)x.open=false;});});nav.append(d);}if(staff.official_email)nav.append(E('button',{class:'nav-link',onclick:()=>window.open('https://www.zoho.com/mail/login.html','_blank','noopener,noreferrer')},'Official email ↗'));}
+document.addEventListener('click',e=>{if(!e.target.closest('#nav'))$('nav').querySelectorAll('details').forEach(x=>x.open=false);});
+async function navigate(id){if(!staff)return;const r=routes.find(x=>x.id===id);if(!r)return;const p=++pageEpoch;active=id;clearInterval(clockTimer);const root=$('workspace');root.replaceChildren(E('p',{class:'status'},'Loading '+r.name+'…'));$('nav').querySelectorAll('[data-route]').forEach(x=>x.classList.toggle('active',x.dataset.route===id));$('nav').querySelectorAll('details').forEach(x=>x.querySelector('summary').classList.toggle('active',!!x.querySelector('.active')));history.replaceState(null,'','#'+id);const view=E('div');try{await r.render(view);if(p===pageEpoch&&staff)root.replaceChildren(view);}catch(e){if(p===pageEpoch&&staff)root.replaceChildren(E('h1',{},r.name),E('p',{class:'error'},e.message),button('Retry',()=>navigate(id)));}window.scrollTo(0,0);}
+let pageEpoch=0;const heading=(root,name,desc,actions=[])=>root.append(E('div',{class:'page-head'},E('div',{},E('div',{class:'eyebrow'},'Management portal'),E('h1',{},name),E('p',{},desc)),E('div',{class:'actions'},actions)));ctx.heading=heading;
+const card=(name,...children)=>E('section',{class:'card'},E('h3',{},name),children);const empty=s=>E('p',{class:'empty'},s);const line=(a,b,c)=>E('div',{class:'line'},E('div',{},E('strong',{},a),b?E('p',{},b):null),c?E('span',{class:'chip'},c):null);ctx.line=line;ctx.empty=empty;
+async function upload(bucket,file,prefix=staff.user_id){if(!file||!file.size)throw new Error('Select a file.');const ext=file.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8);const path=`${prefix}/${crypto.randomUUID()}.${ext||'bin'}`;unwrap(await db.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type}));return path;}ctx.upload=upload;
+async function signed(bucket,path){const r=unwrap(await db.storage.from(bucket).createSignedUrl(path,120));if(!safeURL(r.signedUrl))throw new Error('Invalid signed URL');return r.signedUrl;}ctx.signed=signed;
+async function pollNotifications(){if(!staff)return;const ticket=epoch;try{const session=await rpc('tnf_portal_session');if(ticket!==epoch)return;if(!session||session.user_id!==staff.user_id){await signout();authError('Your administrative access has been revoked.');return;}const n=await read('tnf_notifications','id',q=>q.is('read_at',null));if(ticket!==epoch)return;$('unread').textContent=n.length>99?'99+':n.length;$('unread').hidden=!n.length;if(lastUnread!==null&&n.length>lastUnread)beep(true);lastUnread=n.length;}catch{$('unread').hidden=true;}}
+async function notifications(root){heading(root,'Notifications','Your internal Foundation alerts.',[button('Refresh',()=>navigate('notifications'))]);const rows=await read('tnf_notifications','*',q=>q.order('created_at',{ascending:false}).limit(100));const c=card('Recent notifications');c.classList.add('wide');if(!rows.length)c.append(empty('You have no notifications.'));for(const n of rows)c.append(E('div',{class:'line'},E('div',{},E('strong',{},n.title),E('p',{},n.message),E('small',{},fmt(n.created_at))),n.read_at?E('small',{},'Read'):button('Mark read',async()=>{await write('tnf_notifications',{read_at:new Date().toISOString()},n.id);await pollNotifications();navigate('notifications');})));root.append(c);}
+async function notes(root){heading(root,'My notepad','Private notes, visible only to your account.');const row=(await read('tnf_personal_notes','body',q=>q.eq('user_id',staff.user_id)))[0];const t=input('notes','textarea',row?.body||'',{maxlength:50000,rows:18});let timer;const status=E('small',{},'Saved notes are stored securely.');const owner=staff.user_id,ticket=epoch;const save=async()=>{if(epoch!==ticket||staff?.user_id!==owner)return;try{await upsert('tnf_personal_notes',{user_id:owner,body:t.value},'user_id');status.textContent='Saved · '+fmt(new Date());}catch(e){status.textContent='Not saved: '+e.message;}};t.addEventListener('input',()=>{clearTimeout(timer);status.textContent='Unsaved changes';timer=setTimeout(save,900);});root.append(card('Personal notes',t,E('div',{class:'actions'},button('Save now',save,true),status)));}
+async function tasks(root){heading(root,'My tasks','Official tasks are assigned by the Chairman.',staff.chairman?[button('Assign task',()=>taskEditor(),true)]:[]);const rows=await read('tnf_tasks','*',q=>q.order('due_at',{ascending:true,nullsFirst:false}).limit(200));const people=staff.board?await rpc('tnf_board_directory').catch(()=>[]):[];const lookup=id=>people.find(p=>p.user_id===id)?.display_name||'Staff member';const holder=E('div',{class:'grid'});for(const t of rows){const c=card(t.title,E('p',{class:'muted'},t.description||'No description.'),line('Assigned to',lookup(t.assignee_id),title(t.priority)),line('Deadline',fmt(t.due_at),title(t.status)),E('progress',{max:100,value:t.progress,style:'width:100%;accent-color:#89c440'}),E('small',{},t.progress+'% complete'),E('div',{class:'actions'},button('Details & comments',()=>taskDetail(t)),(staff.chairman||t.assignee_id===staff.user_id)?button('Update',()=>taskEditor(t)):null));holder.append(c);}root.append(rows.length?holder:empty('No tasks assigned.'));
+async function taskEditor(t=null){const people=staff.chairman?await rpc('tnf_board_directory'):[];const f=form([...(staff.chairman?[label('Title',input('title','text',t?.title||'',{required:true})),label('Description',input('description','textarea',t?.description||'')),label('Assignee',select('assignee_id',people.map(x=>[x.user_id,x.display_name]),t?.assignee_id)),label('Priority',select('priority',['low','normal','high','urgent'],t?.priority||'normal')),label('Deadline (Seychelles time)',input('due_at','datetime-local',localDate(t?.due_at)))]:[]),...(t?[label('Status',select('status',staff.chairman?['todo','in_progress','blocked','done','cancelled']:['todo','in_progress','blocked','done'],t.status)),label('Progress (%)',input('progress','number',t.progress,{min:0,max:100,required:true}))]:[])],async f=>{let p={};if(staff.chairman)p={title:val(f,'title').trim(),description:val(f,'description'),assignee_id:val(f,'assignee_id'),priority:val(f,'priority'),due_at:toIso(val(f,'due_at'))};if(t){p.status=val(f,'status');p.progress=p.status==='done'?100:Math.min(99,Number(val(f,'progress')));}await write('tnf_tasks',p,t?.id??null);close();toast('Task saved.');navigate('tasks');},t?'Save changes':'Assign task');dialog(t?'Update task':'Assign official task',f);}
+async function taskDetail(t){const rows=await read('tnf_task_comments','*',q=>q.eq('task_id',t.id).order('created_at'));const body=E('div',{},E('p',{},t.description),E('h3',{},'Comments'),rows.map(x=>line(x.body,fmt(x.created_at))),form([label('Add a comment',input('body','textarea','',{required:true,maxlength:10000}))],async f=>{await write('tnf_task_comments',{task_id:t.id,body:val(f,'body')});close();taskDetail(t);},'Post comment'));dialog(t.title,body);}
+const localDate=s=>{if(!s)return '';const d=new Date(s);return new Date(d.getTime()+4*3600000).toISOString().slice(0,16);};const toIso=s=>s?new Date(s+(s.length===16?':00':'')+'+04:00').toISOString():null;ctx.localDate=localDate;ctx.toIso=toIso;
+async function calendarData(){const jobs=[read('tnf_calendar_entries','*').then(a=>a.map(x=>({...x,date:x.starts_at}))),read('tnf_tasks','title,due_at,status').then(a=>a.filter(x=>x.due_at&&!['done','cancelled'].includes(x.status)).map(x=>({...x,date:x.due_at,kind:'task'}))),read('tnf_meetings','title,starts_at,state').then(a=>a.filter(x=>x.state==='scheduled').map(x=>({...x,date:x.starts_at,kind:'meeting'}))),read('tnf_published_content','title,body',q=>q.eq('kind','event').eq('language','en')).then(a=>a.filter(x=>x.body?.starts_at).map(x=>({title:x.title,date:x.body.starts_at,kind:'event'})))];const results=await Promise.allSettled(jobs);return results.flatMap(x=>x.status==='fulfilled'?x.value:[]).filter(x=>Number.isFinite(Date.parse(x.date))).sort((a,b)=>new Date(a.date)-new Date(b.date));}
+async function calendar(root){heading(root,'Calendar','Seychelles time · Foundation events, meetings and tasks.',staff.chairman?[button('Add calendar entry',()=>navigate('calendar-admin'),true)]:[]);const all=await calendarData();let cursor=new Date();const box=E('div');root.append(box);const draw=()=>{const year=cursor.getUTCFullYear(),month=cursor.getUTCMonth(),first=new Date(Date.UTC(year,month,1)),offset=(first.getUTCDay()+6)%7,days=new Date(Date.UTC(year,month+1,0)).getUTCDate();const g=E('div',{class:'calendar-grid'},['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>E('strong',{},d)));for(let i=0;i<offset;i++)g.append(E('div'));for(let d=1;d<=days;d++){const key=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;g.append(E('div',{class:'day'+(dateKey(new Date())===key?' today':'')},E('strong',{},d),all.filter(x=>dateKey(x.date)===key).map(x=>E('small',{},x.title))));}box.replaceChildren(E('div',{class:'actions'},button('‹ Previous',()=>{cursor=new Date(Date.UTC(year,month-1,1));draw();}),E('h2',{},new Intl.DateTimeFormat('en',{month:'long',year:'numeric',timeZone:'UTC'}).format(first)),button('Next ›',()=>{cursor=new Date(Date.UTC(year,month+1,1));draw();})),g,card('Upcoming',all.filter(x=>new Date(x.date)>=new Date()).slice(0,25).map(x=>line(x.title,fmt(x.date),title(x.kind)))));};draw();}
+async function achievements(root){heading(root,'Board achievements','Recognition for contributions, without a competitive leaderboard.');const [a,s]=await Promise.all([rpc('tnf_board_achievements'),rpc('tnf_board_streaks')]);root.append(E('div',{class:'grid'},a.map(x=>{const streak=s.find(v=>v.user_id===x.user_id)||{};return card(x.display_name,line('Completed tasks',null,String(x.completed_tasks)),line('Completed on time',null,String(x.on_time_tasks)),line('Active-day streak','Days with a verified session',String(streak.current_streak||0)),E('div',{},Number(x.completed_tasks)>0?E('span',{class:'badge-item'},'First contribution'):null,Number(x.completed_tasks)>=25?E('span',{class:'badge-item'},'25 completed tasks'):null,Number(x.on_time_tasks)>=10?E('span',{class:'badge-item'},'Reliable director'):null,Number(streak.longest_streak)>=7?E('span',{class:'badge-item'},'7 active days'):null));})));}
+const widgets=[['stats','Management overview'],['focus','Today’s focus'],['weather','Local weather & marine'],['clocks','World clock'],['quick','Quick actions'],['events','Upcoming dates'],['milestones','My achievements'],['activity','Recent activity']];
+function widgetConfig(){const old=Array.isArray(prefs.widgets)?prefs.widgets:[];return [...old.filter(w=>w&&widgets.some(x=>x[0]===w.id)),...widgets.filter(([id])=>!old.some(w=>w?.id===id)).map(([id])=>({id,visible:true,size:['stats','quick'].includes(id)?'wide':'normal'}))];}
+function customDashboard(){const cfg=widgetConfig().map(w=>({...w}));const holder=E('div');const redraw=()=>{holder.replaceChildren(...cfg.map((w,i)=>E('div',{class:'line'},E('div',{},E('strong',{},widgets.find(x=>x[0]===w.id)[1]),E('label',{class:'check'},E('input',{type:'checkbox',checked:w.visible!==false,onchange:e=>w.visible=e.target.checked}),'Show widget')),E('div',{class:'actions'},E('select',{onchange:e=>w.size=e.target.value},['normal','wide'].map(x=>{const o=E('option',{value:x},title(x));o.selected=w.size===x;return o;})),button('↑',()=>{if(i>0){[cfg[i-1],cfg[i]]=[cfg[i],cfg[i-1]];redraw();}}),button('↓',()=>{if(i<cfg.length-1){[cfg[i+1],cfg[i]]=[cfg[i],cfg[i+1]];redraw();}})))));};redraw();dialog('Customise dashboard',E('div',{},E('p',{class:'muted'},'Choose widget order and size. You can also drag the widget headers on your dashboard.'),holder,button('Save layout',async()=>{await savePrefs({widgets:cfg});close();navigate('overview');},true)));}
+async function count(table,filter=q=>q){try{const r=await filter(db.from(table).select('*',{count:'exact',head:true}));if(r.error)throw r.error;return r.count??0;}catch{return '—';}}
+async function weather(c){const coords={Mahe:[-4.62,55.45],Praslin:[-4.32,55.74],'La Digue':[-4.35,55.84]},loc=coords[prefs.weather_location]||coords.Mahe;const info=E('p',{class:'muted'},'Loading forecast…');c.append(info);try{const key=loc.join(',');if(!weatherCache||weatherCache.key!==key||Date.now()-weatherCache.at>900000){const qs=`latitude=${loc[0]}&longitude=${loc[1]}`;const urls=[`https://api.open-meteo.com/v1/forecast?${qs}&current=temperature_2m,wind_speed_10m,precipitation&daily=precipitation_probability_max&timezone=Indian%2FMahe&forecast_days=1`,`https://marine-api.open-meteo.com/v1/marine?${qs}&current=wave_height,sea_level_height_msl&timezone=Indian%2FMahe`];const vals=await Promise.allSettled(urls.map(async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('Forecast unavailable');return r.json();}));weatherCache={key,at:Date.now(),w:vals[0].value,m:vals[1].value};}const {w,m}=weatherCache;info.replaceChildren(E('strong',{style:'font-size:32px;color:var(--ink)'},w?.current?.temperature_2m!=null?w.current.temperature_2m+'°C':'—'),E('span',{},'  '+(prefs.weather_location||'Mahe')));c.append(line('Wind',null,w?.current?.wind_speed_10m!=null?w.current.wind_speed_10m+' km/h':'Unavailable'),line('Rain probability today',null,w?.daily?.precipitation_probability_max?.[0]!=null?w.daily.precipitation_probability_max[0]+'%':'Unavailable'),line('Modelled wave height',null,m?.current?.wave_height!=null?m.current.wave_height+' m':'Unavailable'),line('Modelled sea level (MSL)',null,m?.current?.sea_level_height_msl!=null?m.current.sea_level_height_msl+' m':'Unavailable'),E('small',{},'Model forecasts, not official warnings or local tide tables. ',link('Open-Meteo','https://open-meteo.com/'),' · ',link('Official weather information','https://www.meteo.gov.sc/')));}catch{info.textContent='Forecast unavailable. Check official weather information.';}}
+async function dashboard(root){const date=new Date(),hour=Number(new Intl.DateTimeFormat('en-GB',{hour:'2-digit',hourCycle:'h23',timeZone:tz}).format(date));const greet=hour<12?'Good morning':hour<18?'Good afternoon':'Good evening';const phrases=['Service begins with listening.','Make today count through one meaningful action.','Small steps create lasting change.','Lead with purpose and follow through.'];const focus=prefs.daily_focus==='fact'?'Seychelles is an archipelago in the Indian Ocean.':prefs.daily_focus==='milestone'?'Foundation milestones are recorded in your calendar.':phrases[Number(dateKey(date).slice(-2))%phrases.length];const time=E('strong',{'data-tz':tz},'—');root.append(E('div',{class:'hero'},E('div',{},E('div',{class:'eyebrow'},fmt(date,{weekday:'long',day:'numeric',month:'long',year:'numeric'})),E('h1',{},greet+', '+staff.display_name+'.'),E('p',{class:'muted'},focus)),E('div',{class:'clock'},time,E('small',{},'Seychelles · UTC+4'))),E('div',{class:'actions',style:'margin-bottom:16px'},E('span',{class:'chip'},'MFA verified'),button('Customise dashboard',customDashboard),button('Refresh',()=>navigate('overview'))));const all=await calendarData();const upcoming=all.filter(x=>new Date(x.date)>=date);root.append(E('div',{class:'ticker'},upcoming.length?'Next: '+upcoming[0].title+' · '+fmt(upcoming[0].date):'No upcoming dated entries. Add verified local events and holidays in Calendar.'));const grid=E('div',{class:'grid'});root.append(grid);const cfg=widgetConfig();for(const w of cfg.filter(w=>w.visible!==false)){const name=widgets.find(x=>x[0]===w.id)?.[1];const c=E('section',{class:'card '+(w.size==='wide'?'wide':''),'data-widget':w.id},E('h3',{class:'drag',draggable:'true'},name));c.firstChild.ondragstart=e=>{dragId=w.id;e.dataTransfer.setData('text/plain',w.id);};c.ondragover=e=>e.preventDefault();c.ondrop=async e=>{e.preventDefault();if(!dragId||dragId===w.id)return;const next=widgetConfig();const from=next.findIndex(v=>v.id===dragId),to=next.findIndex(v=>v.id===w.id);if(from>=0&&to>=0){next.splice(to,0,next.splice(from,1)[0]);try{await savePrefs({widgets:next});navigate('overview');}catch(err){toast(err.message);}}};grid.append(c);switch(w.id){case 'stats':{const jobs=[['Open tasks',count('tnf_tasks',q=>q.eq('assignee_id',staff.user_id).not('status','in','(done,cancelled)'))],['Unread alerts',count('tnf_notifications',q=>q.is('read_at',null))]];if(any('content.review','content.publish'))jobs.push(['Pending reviews',count('tnf_content_revisions',q=>q.eq('status','in_review'))]);if(any('applications.read','applications.manage'))jobs.push(['Applications',count('tnf_applications')]);if(any('communications.read','communications.manage'))jobs.push(['New enquiries',count('tnf_enquiries',q=>q.eq('status','new'))]);const r=await Promise.all(jobs.map(async([l,p])=>[l,await p]));c.append(E('div',{class:'metrics'},r.map(([l,v])=>E('div',{class:'metric'},E('strong',{},v),E('small',{},l)))));break;}case 'focus':{const ts=await read('tnf_tasks','title,due_at,priority,status',q=>q.eq('assignee_id',staff.user_id).not('status','in','(done,cancelled)').order('due_at',{ascending:true}).limit(5)).catch(()=>null);c.append(ts===null?empty('Tasks unavailable.'):ts.length?ts.map(x=>line(x.title,fmt(x.due_at),title(x.priority))):empty('No outstanding tasks.'),button('View my tasks',()=>navigate('tasks')));break;}case 'weather':weather(c);break;case 'clocks':c.append(E('div',{class:'clock-grid'},(prefs.world_clocks||defaults.world_clocks).filter(z=>typeof z==='string').map(z=>E('div',{class:'city'},E('small',{},z.split('/').pop().replaceAll('_',' ')),E('strong',{'data-tz':z},'—')))));break;case 'quick':{const ids=['tasks','calendar','cms','media','documents','account'];const q=E('div',{class:'quick'},ids.map(id=>routes.find(r=>r.id===id)).filter(Boolean).map(r=>button(r.name+' →',()=>navigate(r.id))));if(staff.official_email)q.append(button('Official email ↗',()=>window.open('https://www.zoho.com/mail/login.html','_blank','noopener,noreferrer')));c.append(q);break;}case 'events':c.append(upcoming.length?upcoming.slice(0,5).map(x=>line(x.title,fmt(x.date),title(x.kind))):empty('No upcoming entries.'),button('Open calendar',()=>navigate('calendar')));break;case 'milestones':if(staff.board){const [a,s]=await Promise.all([rpc('tnf_board_achievements').catch(()=>[]),rpc('tnf_board_streaks').catch(()=>[])]);const me=a.find(x=>x.user_id===staff.user_id),st=s.find(x=>x.user_id===staff.user_id);c.append(line('Active-day streak','Verified activity days',st?String(st.current_streak):'—'),line('Tasks completed',null,me?String(me.completed_tasks):'—'),E('span',{class:'badge-item'},'MFA configured'),button('Board achievements',()=>navigate('achievements')));}else c.append(empty('Board achievements are restricted to Board members.'));break;case 'activity':if(can('audit.read')){const logs=await rpc('tnf_read_audit',{p_limit:6}).catch(()=>null);c.append(logs===null?empty('Activity unavailable.'):logs.length?logs.map(x=>line(title(x.operation)+' · '+String(x.table_name).replace(/^public\.tnf_/,'').replaceAll('_',' '),fmt(x.happened_at))):empty('No recent activity.'));}else c.append(empty('Audit activity requires permission.'));break;}}
+const tick=()=>root.querySelectorAll('[data-tz]').forEach(n=>{try{n.textContent=new Intl.DateTimeFormat('en-GB',{timeZone:n.dataset.tz,hour:'2-digit',minute:'2-digit',second:n.dataset.tz===tz?'2-digit':undefined,hourCycle:'h23'}).format(new Date());}catch{n.textContent='—';}});tick();clockTimer=setInterval(tick,1000);}
+async function account(root){heading(root,'My account & settings','Personalise your workspace and manage your security.',[button('Sign out',signout)]);const theme=select('theme',['light','dark','system'],prefs.theme),click=E('input',{type:'checkbox',checked:prefs.click_sounds}),notif=E('input',{type:'checkbox',checked:prefs.notification_sounds}),volume=input('volume','range',prefs.volume,{min:0,max:100}),motion=E('input',{type:'checkbox',checked:prefs.reduced_motion}),focus=select('focus',['quote','fact','milestone'],prefs.daily_focus),location=select('weather',['Mahe','Praslin','La Digue'],prefs.weather_location),clocks=input('clocks','text',(prefs.world_clocks||defaults.world_clocks).join(', '));const grid=E('div',{class:'grid'},card('Profile',line(staff.display_name,user.email,staff.roles.filter(x=>x!=='super_admin').map(title).join(', ')),staff.official_email?link(staff.official_email,'https://www.zoho.com/mail/login.html'):null,form([label('Profile photograph',input('avatar','file','',{accept:'image/jpeg,image/png,image/webp',required:true}))],async f=>{const path=await upload('profile-avatars',f.elements.avatar.files[0]);await savePrefs({avatar_path:path});const url=await signed('profile-avatars',path);$('avatar').replaceChildren(E('img',{src:url,alt:'Profile photograph'}));toast('Photograph updated.');},'Upload photo')),card('Personal preferences',form([label('Appearance',theme),E('label',{class:'check'},click,'Interface click sounds'),E('label',{class:'check'},notif,'Notification sounds'),label('Sound volume',volume),E('label',{class:'check'},motion,'Reduce motion'),label('Daily focus',focus),label('Weather location',location),label('World clocks (IANA zones, separated by commas)',clocks)],async()=>{const zones=clocks.value.split(',').map(x=>x.trim()).filter(Boolean);if(zones.length>16)throw Error('Choose at most 16 time zones.');zones.forEach(z=>new Intl.DateTimeFormat('en',{timeZone:z}).format());await savePrefs({theme:theme.value,click_sounds:click.checked,notification_sounds:notif.checked,volume:Number(volume.value),reduced_motion:motion.checked,daily_focus:focus.value,weather_location:location.value,world_clocks:zones});if(notif.checked||click.checked){try{audio??=new AudioContext();await audio.resume();}catch{}}toast('Preferences saved.');},'Save preferences'),button('Customise dashboard',customDashboard)),card('Security',E('p',{},'Your current session is protected by two-factor authentication.'),form([label('New password',input('password','password','',{required:true,minlength:12,autocomplete:'new-password'})),label('Confirm password',input('confirm','password','',{required:true,minlength:12,autocomplete:'new-password'}))],async f=>{if(val(f,'password')!==val(f,'confirm'))throw Error('Passwords do not match.');unwrap(await db.auth.updateUser({password:val(f,'password')}));f.reset();toast('Password updated.');},'Update password'),button('Account assistance',recovery)));root.append(grid);}
+$('search').onclick=()=>{const q=input('query','search','',{placeholder:'Search available portal modules…'});const results=E('div');const draw=()=>{results.replaceChildren(...routes.filter(r=>(r.name+' '+r.description).toLowerCase().includes(q.value.toLowerCase())).map(r=>E('div',{class:'line'},E('div',{},E('strong',{},r.name),E('p',{},r.description)),button('Open',()=>{close();navigate(r.id);}))))};q.oninput=draw;draw();dialog('Search management portal',E('div',{},q,results));q.focus();};$('theme').onclick=async()=>{try{await savePrefs({theme:document.body.classList.contains('dark')?'light':'dark'});}catch(e){toast(e.message);}};$('alerts').onclick=()=>navigate('notifications');$('profile').onclick=()=>navigate('account');document.querySelector('.brand').onclick=e=>{e.preventDefault();navigate('overview');};
+async function init(){try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.1/+esm');db=createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:sessionStorage,storageKey:'tnf-management-v2'}});db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||(event==='TOKEN_REFRESHED'&&!session)){clearSession();showLogin();}});await routeAuth();}catch(e){showLogin();authError('Unable to initialise the portal: '+e.message);}}
+init();
