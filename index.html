@@ -1,23 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
-  <title>Home | Tyler Nicholas Foundation</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png">
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #fff; color: #171717; font-family: Arial, Helvetica, sans-serif; }
-    header { padding: 20px clamp(20px, 4vw, 64px); }
-    header img { display: block; width: 190px; max-width: 55vw; height: auto; }
-    main { width: 100%; }
-    video { display: block; width: 100%; height: auto; aspect-ratio: 8 / 3; background: #fff; }
-    footer { padding: 24px 16px; text-align: center; font-size: 13px; line-height: 1.5; }
-  </style>
-</head>
-<body>
-  <main><video autoplay muted loop playsinline preload="auto" aria-label="Tyler Nicholas Foundation website under development"><source src="assets/maintenance.mp4" type="video/mp4"></video></main>
-  <footer>&copy; 2026 Tyler Nicholas Foundation. All rights reserved.</footer>
-</body>
-</html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f5f8ef"><title>Home | Tyler Nicholas Foundation</title><link rel="icon" type="image/png" href="assets/favicon.png"><style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#f5f8ef}main{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden}picture,video{position:absolute;inset:0;width:100%;height:100%}picture img,video{width:100%;height:100%;object-fit:contain;display:block}video{opacity:0}video.playing{opacity:1}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(prefers-reduced-motion:reduce){video{display:none}}
+</style></head><body><main aria-label="Tyler Nicholas Foundation maintenance page"><h1 class="sr">Website Under Development, Come Back Soon! — Board of Directors</h1><picture><source media="(orientation:portrait) and (max-width:600px)" srcset="assets/maintenance-mobile.jpg"><source media="(orientation:portrait)" srcset="assets/maintenance-tablet.jpg"><img src="assets/maintenance-desktop.jpg" alt=""></picture><video id="maintenance" muted loop playsinline preload="none" aria-hidden="true"></video><p class="sr">© 2026 Tyler Nicholas Foundation. All rights reserved.</p></main><script>
+(()=>{const v=document.getElementById('maintenance'),portrait=matchMedia('(orientation:portrait)'),mobile=matchMedia('(max-width:600px)'),reduced=matchMedia('(prefers-reduced-motion:reduce)');let current='';function update(){const next=portrait.matches?(mobile.matches?'mobile':'tablet'):'desktop';if(reduced.matches){v.pause();v.classList.remove('playing');v.removeAttribute('src');v.load();current='';return}if(next===current)return;current=next;v.classList.remove('playing');v.muted=true;v.src='assets/maintenance-'+next+'.mp4';v.play().catch(()=>{});}v.addEventListener('playing',()=>v.classList.add('playing'));v.addEventListener('error',()=>v.classList.remove('playing'));for(const q of [portrait,mobile,reduced]){if(q.addEventListener)q.addEventListener('change',update);else q.addListener(update)}update()})();
+</script></body></html>
