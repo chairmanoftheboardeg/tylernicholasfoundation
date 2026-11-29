@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#142234">
+<title>Management Portal | Tyler Nicholas Foundation</title>
+<link rel="stylesheet" href="portal.css">
+<script type="module" src="portal.js"></script>
+</head>
+<body>
+<noscript><p class="noscript">JavaScript is required to access the Management Portal.</p></noscript>
+<div id="notification" role="status" aria-live="polite">Connecting to the Management Portal…</div>
+<main id="auth-screen">
+  <section class="auth-brand">
+    <div class="brand-name">TYLER NICHOLAS<br>FOUNDATION</div>
+    <div class="brand-description">
+      <span class="eyebrow">MANAGEMENT PORTAL</span>
+      <h1>Building a better tomorrow.</h1>
+      <p>For the Youth.<br>For the Islands.<br>For Tomorrow.</p>
+    </div>
+    <small>Tyler Nicholas Foundation</small>
+  </section>
+  <section class="auth-main">
+    <div class="auth-container">
+      <form id="login-form" hidden>
+        <span class="eyebrow">SECURE ACCESS</span><h2>Sign in</h2>
+        <p class="muted">Access your individual Foundation account.</p>
+        <label for="email">Email address</label><input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">Sign in</button>
+        <p class="help-text">Having difficulty accessing your account? Contact the system administrator.</p>
+      </form>
+      <section id="mfa-setup" hidden>
+        <span class="eyebrow">ACCOUNT SECURITY</span><h2>Set up two-factor authentication</h2>
+        <p class="muted">Protect your account using Google Authenticator, Microsoft Authenticator or another TOTP app.</p>
+        <button id="enroll-button" class="primary" type="button">Set up authenticator</button>
+        <div id="setup-details" hidden>
+          <p>Scan this QR code using your authenticator.</p>
+          <img id="mfa-qr" class="qr-image" alt="Authenticator setup QR code" hidden>
+          <p>Alternatively, enter this setup key manually:</p>
+          <div id="setup-secret" class="secret"></div>
+          <p class="help-text">Keep this key confidential. Never share it with anyone.</p>
+          <form id="enroll-form">
+            <label for="enroll-code">Six-digit verification code</label>
+            <input id="enroll-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+            <button class="primary" type="submit">Verify and continue</button>
+          </form>
+        </div>
+      </section>
+      <form id="mfa-form" hidden>
+        <span class="eyebrow">IDENTITY VERIFICATION</span><h2>Two-factor authentication</h2>
+        <p class="muted">Enter the current verification code from your authenticator application.</p>
+        <label for="factor-select">Authenticator</label><select id="factor-select"></select>
+        <label for="mfa-code">Verification code</label><input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        <button class="primary" type="submit">Verify identity</button>
+      </form>
+      <button id="auth-signout" class="secondary" type="button" hidden>Sign out</button>
+      <a class="back-link" href="https://tyler-nicholas-foundation.online">Return to Foundation website</a>
+      <footer class="auth-footer">Confidential administrative platform. Authorised personnel only.</footer>
+    </div>
+  </section>
+</main>
+<div id="portal" hidden>
+  <aside class="sidebar">
+    <div class="sidebar-brand"><strong>TNF</strong><span>Management Portal</span></div>
+    <div class="sidebar-label">WORKSPACE</div>
+    <nav aria-label="Management navigation">
+      <button id="nav-overview" class="nav-button active" type="button">Overview</button>
+      <div class="sidebar-label">MY ACCOUNT</div>
+      <button id="nav-security" class="nav-button" type="button">Account &amp; Security</button>
+      <a class="nav-button" href="https://tyler-nicholas-foundation.online" target="_blank" rel="noopener noreferrer">View public website</a>
+    </nav>
+    <div class="sidebar-bottom"><div id="sidebar-name">Staff member</div><small>Authorised Foundation account</small><button id="logout-button" class="logout" type="button">Sign out</button></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div><strong>Tyler Nicholas Foundation</strong><span class="topbar-subtitle">Management Portal</span></div><div id="seychelles-clock"></div></header>
+    <main class="main-content">
+      <section id="overview-page">
+        <div class="breadcrumb">MANAGEMENT / OVERVIEW</div>
+        <div class="page-heading"><div><h1 id="welcome-title">Welcome back.</h1><p class="muted">Your Foundation management workspace.</p></div><button id="refresh-button" class="secondary" type="button">Refresh</button></div>
+        <div class="security-strip"><strong>Secure session</strong><span>Two-factor authentication verified.</span></div>
+        <div id="statistics" class="statistics"></div>
+        <section id="activity-panel" class="panel" hidden>
+          <div class="panel-header"><h2>Recent activity</h2><small>Administrative activity log</small></div>
+          <div class="table-wrapper"><table><thead><tr><th scope="col">Activity</th><th scope="col">Module</th><th scope="col">Date and time</th></tr></thead><tbody id="activity-body"></tbody></table></div>
+        </section>
+        <section class="panel"><h2>Account overview</h2><dl class="account-details"><dt>Name</dt><dd id="account-name"></dd><dt>Email</dt><dd id="account-email"></dd><dt>Account status</dt><dd>Active</dd><dt>Authentication</dt><dd>Password and authenticator</dd></dl></section>
+      </section>
+      <section id="security-page" hidden>
+        <div class="breadcrumb">MANAGEMENT / ACCOUNT &amp; SECURITY</div><h1>Account &amp; Security</h1><p class="muted">Manage the security of your individual account.</p>
+        <section class="panel"><h2>Two-factor authentication</h2><p>Your current session is MFA verified.</p><p class="muted">Contact the system administrator if you lose access to your authenticator.</p></section>
+        <section class="panel password-panel"><h2>Change password</h2><form id="change-password-form"><label for="new-password">New password</label><input id="new-password" type="password" minlength="12" autocomplete="new-password" required><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" minlength="12" autocomplete="new-password" required><button class="primary" type="submit">Update password</button></form></section>
+      </section>
+    </main>
+    <footer class="portal-footer">© <span id="copyright-year"></span> Tyler Nicholas Foundation. All rights reserved.</footer>
+  </div>
+</div>
+</body>
+</html>
