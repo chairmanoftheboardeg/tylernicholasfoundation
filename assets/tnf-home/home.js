@@ -29,7 +29,30 @@
   document.addEventListener('click',e=>{if(!e.target.closest('.header'))toggleMenu(false);});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){const open=toggles.find(b=>b.getAttribute('aria-expanded')==='true');if(open){toggleSub(open,false);open.focus();}else if(menu.getAttribute('aria-expanded')==='true'){toggleMenu(false);menu.focus();}}});
   nav.addEventListener('click',e=>{if(e.target.closest('a'))toggleMenu(false);});
-  matchMedia('(min-width:1181px)').addEventListener('change',()=>toggleMenu(false));
+  matchMedia('(min-width:1251px)').addEventListener('change',()=>toggleMenu(false));
+  // Pointer hover on desktop, explicit buttons for touch and keyboard.
+  const hover=matchMedia('(min-width:1251px) and (hover:hover) and (pointer:fine)');
+  toggles.forEach(btn=>{const item=btn.closest('.nav-item');item.addEventListener('pointerenter',e=>{if(hover.matches&&e.pointerType==='mouse'){closeSubs(btn);toggleSub(btn,true);}});item.addEventListener('pointerleave',e=>{if(hover.matches&&e.pointerType==='mouse'&&!item.contains(document.activeElement))toggleSub(btn,false);});});
+  nav.addEventListener('focusout',e=>{if(!nav.contains(e.relatedTarget)&&menu.getAttribute('aria-expanded')!=='true')closeSubs();});
+  // Convenience gate only. The actual portal must still authenticate every user.
+  const gate=$('portal-dialog'), form=$('portal-form'), pass=$('portal-password'), error=$('portal-error'), unlocked=$('portal-unlocked');
+  let gateTrigger=null;
+  function resetGate(){pass.value='';error.hidden=true;pass.removeAttribute('aria-invalid');form.hidden=false;unlocked.hidden=true;}
+  document.querySelectorAll('.portal-gate').forEach(btn=>btn.addEventListener('click',()=>{gateTrigger=btn;resetGate();gate.showModal();pass.focus();}));
+  $('portal-close').addEventListener('click',()=>gate.close());
+  gate.addEventListener('close',()=>{resetGate();if(gateTrigger?.getClientRects().length)gateTrigger.focus();else if(menu.getClientRects().length)menu.focus();});
+  form.addEventListener('submit',e=>{e.preventDefault();if(pass.value==='tnfmanagement2026'){pass.value='';error.hidden=true;form.hidden=true;unlocked.hidden=false;unlocked.querySelector('a').focus();}else{pass.value='';error.hidden=false;pass.setAttribute('aria-invalid','true');pass.focus();}});
+  pass.addEventListener('input',()=>{error.hidden=true;pass.removeAttribute('aria-invalid');});
+  const topButton=$('back-top');
+  function scrollState(){topButton.hidden=window.scrollY<700||$('site').hidden;}
+  window.addEventListener('scroll',scrollState,{passive:true});scrollState();
+  topButton.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
+  // Content remains visible even if JavaScript or the observer fails.
+  if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add('arrive');observer.unobserve(entry.target);}},{threshold:.12});document.querySelectorAll('.intro-grid,.mission>div,.chairman-grid>figure,.chairman-copy,.programme,.opportunity-grid>a,.news-grid>div,.involved-grid,.social-card').forEach(n=>observer.observe(n));}
+  const message=document.querySelector('.chairman-copy .prose');
+  function messageScroll(){if(message.scrollHeight>message.clientHeight+2){message.tabIndex=0;message.setAttribute('aria-label','Chairman’s message, scroll to read more');}else{message.removeAttribute('tabindex');message.removeAttribute('aria-label');}}
+  if('ResizeObserver' in window)new ResizeObserver(messageScroll).observe(message);
+  if('MutationObserver' in window)new MutationObserver(messageScroll).observe(message,{childList:true,subtree:true});
   const video=$('hero-video'), videoButton=$('video-toggle'), reduce=matchMedia('(prefers-reduced-motion: reduce)');
   function updateVideo(){videoButton.textContent=video.paused?'Play':'Pause';videoButton.setAttribute('aria-label',video.paused?'Play introduction video':'Pause introduction video');}
   video.muted=true;video.defaultMuted=true;videoButton.hidden=false;updateVideo();
@@ -71,5 +94,5 @@
   // Fetch fixed identities independently of the news feed so older homepage records are not displaced.
   const columns='kind,slug,title,summary,body,published_at';
   const requests=[read('tnf_maintenance',{select:'enabled,messages',id:'eq.true',limit:'1'}),read('tnf_published_content',{select:columns,language:'eq.en',kind:'in.(page,section,programme,project)',order:'published_at.desc',limit:'200'}),...['announcement','article','event','opportunity','impact_statistic','partner'].map(kind=>read('tnf_published_content',{select:columns,language:'eq.en',kind:`eq.${kind}`,order:'published_at.desc',limit:'100'}))];
-  Promise.allSettled(requests).then(results=>{const m=results[0];if(m.status==='fulfilled'&&m.value[0]?.enabled===true){video.pause();$('site').hidden=true;$('maintenance').hidden=false;const msg=m.value[0].messages?.en;if(str(msg))$('maintenance-message').textContent=msg;return;}const rows=results.slice(1).flatMap(r=>r.status==='fulfilled'?r.value:[]);try{applyRows(rows);}catch(err){console.warn('TNF public content rendering:',err.message);}if(results.some(r=>r.status==='rejected'))console.warn('TNF public API unavailable for one or more feeds; approved static homepage remains available.');});
+  Promise.allSettled(requests).then(results=>{const m=results[0];if(m.status==='fulfilled'&&m.value[0]?.enabled===true){video.pause();$('site').hidden=true;$('maintenance').hidden=false;scrollState();const msg=m.value[0].messages?.en;if(str(msg))$('maintenance-message').textContent=msg;return;}const rows=results.slice(1).flatMap(r=>r.status==='fulfilled'?r.value:[]);try{applyRows(rows);}catch(err){console.warn('TNF public content rendering:',err.message);}if(results.some(r=>r.status==='rejected'))console.warn('TNF public API unavailable for one or more feeds; approved static homepage remains available.');});
 })();
