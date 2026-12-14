@@ -18,33 +18,17 @@
   const link = (label,url,cls) => {const a=el('a',label,cls);a.href=validURL(url)||'/';return a;};
   const image = (url,alt) => {const safe=validURL(url,true);if(!safe)return null;const i=el('img');i.src=safe;i.alt=str(alt);i.loading='lazy';return i;};
   const addText=(node,text)=>{for(const p of str(text).split(/\n\s*\n|\n/).filter(Boolean))node.append(el('p',p));};
-  $('year').textContent=new Intl.DateTimeFormat('en',{year:'numeric',timeZone:'Indian/Mahe'}).format(new Date());
-  const menu=$('menu-toggle'), nav=$('main-nav');
-  const toggles=[...document.querySelectorAll('.submenu-toggle')];
-  function toggleSub(btn,open){btn.setAttribute('aria-expanded',String(open));$(btn.getAttribute('aria-controls')).hidden=!open;}
-  function closeSubs(except){toggles.forEach(btn=>{if(btn!==except)toggleSub(btn,false);});}
-  function toggleMenu(open){menu.setAttribute('aria-expanded',String(open));nav.classList.toggle('open',open);if(!open)closeSubs();}
-  menu.addEventListener('click',()=>toggleMenu(menu.getAttribute('aria-expanded')!=='true'));
-  toggles.forEach(btn=>btn.addEventListener('click',()=>{const open=btn.getAttribute('aria-expanded')!=='true';closeSubs(btn);toggleSub(btn,open);}));
-  document.addEventListener('click',e=>{if(!e.target.closest('.header'))toggleMenu(false);});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const open=toggles.find(b=>b.getAttribute('aria-expanded')==='true');if(open){toggleSub(open,false);open.focus();}else if(menu.getAttribute('aria-expanded')==='true'){toggleMenu(false);menu.focus();}}});
-  nav.addEventListener('click',e=>{if(e.target.closest('a'))toggleMenu(false);});
-  matchMedia('(min-width:1201px)').addEventListener('change',()=>toggleMenu(false));
-  // Pointer hover on desktop, explicit buttons for touch and keyboard.
-  const hover=matchMedia('(min-width:1201px) and (hover:hover) and (pointer:fine)');
-  toggles.forEach(btn=>{const item=btn.closest('.nav-item');item.addEventListener('pointerenter',e=>{if(hover.matches&&e.pointerType==='mouse'){closeSubs(btn);toggleSub(btn,true);}});item.addEventListener('pointerleave',e=>{if(hover.matches&&e.pointerType==='mouse'&&!item.contains(document.activeElement))toggleSub(btn,false);});});
-  nav.addEventListener('focusout',e=>{if(!nav.contains(e.relatedTarget)&&menu.getAttribute('aria-expanded')!=='true')closeSubs();});
   // The intro is independent of network and cannot block the website indefinitely.
   const loader=$('loader');
   const finishLoader=()=>{loader.classList.add('done');setTimeout(()=>loader.remove(),450);};
   setTimeout(finishLoader,1350);
   const clock=$('seychelles-clock');
-  const dateFormat=new Intl.DateTimeFormat('en-GB',{timeZone:'Indian/Mahe',weekday:'short',day:'numeric',month:'short',year:'numeric'});
-  const timeFormat=new Intl.DateTimeFormat('en-GB',{timeZone:'Indian/Mahe',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-  function updateClock(){const d=new Date();clock.textContent=`${dateFormat.format(d)} · ${timeFormat.format(d)} SCT`;clock.dateTime=d.toISOString();}
-  updateClock();setInterval(updateClock,1000*15);
+  const dateFormat=new Intl.DateTimeFormat('en-GB',{timeZone:'Indian/Mahe',weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  const timeFormat=new Intl.DateTimeFormat('en-GB',{timeZone:'Indian/Mahe',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+  function updateClock(){const d=new Date();const parts=Object.fromEntries(dateFormat.formatToParts(d).map(p=>[p.type,p.value]));clock.textContent=`${parts.weekday} / ${parts.day} / ${parts.month} / ${parts.year} : ${timeFormat.format(d)}`;clock.dateTime=d.toISOString();}
+  updateClock();setInterval(updateClock,1000);
   const topButton=$('back-top');
-  function scrollState(){topButton.hidden=window.scrollY<700||$('site').hidden;const max=document.documentElement.scrollHeight-window.innerHeight;$('scroll-progress').style.transform=`scaleX(${max>0?Math.min(1,window.scrollY/max):0})`;}
+  function scrollState(){topButton.hidden=window.scrollY<700||$('site').hidden;}
   window.addEventListener('scroll',scrollState,{passive:true});scrollState();
   topButton.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
   // Content remains visible even if JavaScript or the observer fails.
