@@ -1,0 +1,10 @@
+TYLER NICHOLAS FOUNDATION — ABOUT SECTION
+
+Installation
+Extract the ZIP into the root of the existing V7 website repository, preserving folder structure. Replace about/index.html, pillars/index.html, team/index.html and safeguarding/index.html; add governance/index.html. Merge assets/tnf-about/. Replace components/navbar.html and components/footer.html only to update the Mission & Vision and Governance links. Do not delete any existing assets or folders. The root index.html, homepage assets, site.js, site.css, legal page and backend are not changed. Existing V6/V7 shared components/site.css, components/site.js and assets/tnf-home/mark.png and favicon.png are required.
+
+Content
+The approved mission and vision are reproduced verbatim. Core values, long-term ambitions and role responsibilities are editorial drafts based on the supplied information. No registration number, term end date, voting threshold, unprovided governance documents or personal biographies have been invented. The Directors General appear in the order supplied, not a formal ranking. The generic profile icons are assigned provisionally: man — Tyler, Matthew, Dearen, Mikel, Yoan; woman — Martina, Rossetta, Rhea, Ariza, Joy. Confirm these assignments before publishing. The safeguarding policy is explicitly not adopted; the Secretary General contact is for requesting a private conversation, not sending sensitive reports. Confirm a dedicated confidential channel and escalation procedure before publishing them. Confirm rights to publish the supplied Seychelles photograph.
+
+Technical notes
+These five pages use static institutional content and the existing shared navigation/footer/announcement loader. No SQL or new database dependency. Content is not yet editable through the management portal. Browser layout checks used inline local assets and existing component markup at 320, 390, 768, 1024 and 1440 pixels. No horizontal overflow or page-specific JavaScript errors were observed. Live component fetches, external fonts, email delivery, announcement data and deployment could not be tested in this environment. Preview images use fallback fonts and omit live announcements.
