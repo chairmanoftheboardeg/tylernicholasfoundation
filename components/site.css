@@ -77,3 +77,8 @@
 @media(max-width:1000px){.tnf-header nav{max-height:calc(100dvh - 160px)}}
 @media(max-width:560px){.tnf-announcement{font-size:11px}.tnf-announcement-inner{width:calc(100% - 28px);gap:8px}.tnf-footer .footer-brand .brand img{width:74px;height:68px}}
 @media(prefers-reduced-motion:reduce){.tnf-announcement-message{animation:none!important}.tnf-footer .socials a{transition:none}}
+
+/* V6 shared Foundation colours. */
+.tnf-announcement{background:#416d25;color:#fff}
+.tnf-footer .socials a[class*="social-"]{background:#416d25;color:#fff;border:1px solid #8bc53f55;outline:none;border-radius:9px}
+.tnf-footer .socials a[class*="social-"]:hover{background:#8bc53f;color:#152219;filter:none}

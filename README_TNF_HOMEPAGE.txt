@@ -1,4 +1,4 @@
-TYLER NICHOLAS FOUNDATION — HOMEPAGE V5
+TYLER NICHOLAS FOUNDATION — HOMEPAGE V6
 15 December 2026
 
 INSTALLATION
@@ -15,8 +15,8 @@ components/site.js      — loads the two HTML components, handles menu interact
 
 All four files are needed. Links and asset paths are root-relative for the Foundation's custom domain. The homepage is already wired to them. To adopt these on an existing or new public subpage, include these in its <head>:
 
-<link rel="stylesheet" href="/components/site.css?v=5">
-<script defer src="/components/site.js?v=5"></script>
+<link rel="stylesheet" href="/components/site.css?v=6">
+<script defer src="/components/site.js?v=6"></script>
 
 Replace the page's existing navigation and footer with these slots (do not keep the old duplicate components):
 
@@ -31,9 +31,17 @@ Replace the page's existing navigation and footer with these slots (do not keep 
 Use the same Plus Jakarta Sans font link as the homepage if the subpage does not already use it. After a page adopts the components, changing navbar.html or footer.html updates it automatically on reload. Old pages that have not yet adopted them remain unchanged. This ZIP does not replace existing subpages. Do not insert public components into private management screens unless specifically desired. Components are fetched from the same origin; minimal fallback links remain if the request fails or JavaScript is disabled. Preview via an HTTP server, not by double-clicking index.html from the filesystem.
 
 DESIGN
-V5 refines the V4 homepage rather than replacing its identity. The announcement bar is now part of the shared navigation component: a black strip with white text, gentle fading and a pause control. It appears only when the public CMS contains a current published announcement. The loader remains visible for five seconds (then fades out), with a CSS failsafe and reduced-motion bypass. Introduction copy is one paragraph with an inline green link. Mission and vision use an open two-column layout. The Chairman's existing photograph remains until the replacement is supplied; signature and personal contact details are removed. The portrait uses contain rather than crop. Pillars alternate number and text placement on desktop, with simple rows on mobile. Programmes alternate logo and text, with no card shells. Opportunities, news and events use open editorial layouts. Sponsorship has no photograph, numbered labels or buttons. Social media uses large coloured brand icon squares, and the dark footer uses the transparent emblem without a wordmark or white backing. Social SVGs are credited in THIRD_PARTY_NOTICES.txt.
+V6 retains the V5 homepage structure. The announcement bar above navigation uses Foundation deep green (#416D25), with white fading text and a pause control. The five-second loader remains, with reduced-motion bypass. The new Chairman photograph is the original uploaded WebP, unchanged; a separate alpha mask (chairman-mask.png) hides the wall in CSS while retaining the Chairman and Seychelles flag. The name uses Allura with local cursive fallbacks; no personal email, phone or signature image is displayed. Pillars use aligned title and description columns with small numbers, and programmes use a three-column editorial layout that stacks on mobile. Social icons in the homepage and footer use the Foundation's green palette. News and events are independently hidden when their respective published feeds are empty, and the parent section is hidden if both are empty. If a feed cannot load, it stays hidden. Past events are not shown.
 
-To replace the Chairman photograph, overwrite assets/tnf-home/chairman.webp with the new WebP image (preferably square, 1000–1400 pixels). If the new image has a different filename or format, update the image src and dimensions in index.html. The unused original group photograph remains in the assets folder for a future page.
+The Chairman image and mask must be deployed together. When replacing the image in the future, replace or remove the matching CSS mask as well. The original unused group photograph remains available for a future page.
+
+EMAIL ALIASES — CREATE BEFORE PUBLISHING
+The existing general email info@tyler-nicholas-foundation.online remains in use. The following new mailto links are included in the homepage; create these aliases in Zoho and verify that messages reach the intended authorised mailbox before deployment:
+partnerships@tyler-nicholas-foundation.online — institutional and strategic collaboration
+sponsorships@tyler-nicholas-foundation.online — financial and in-kind sponsorship
+volunteering@tyler-nicholas-foundation.online — volunteer and mentor enquiries
+careers@tyler-nicholas-foundation.online — recruitment enquiries
+These addresses have not been provisioned by this package. They can be aliases rather than new mailboxes if supported by the existing Zoho plan. Keep info@ as the general public contact.
 
 BACKEND AND PUBLICATION
 No schema changes or Edge Functions are required. The same read-only public CMS integration is retained; announcement retrieval is now shared through components/site.js. If the earlier renovation announcement SQL has not been run successfully, the bar will remain hidden until an announcement is published. Verify with:
@@ -41,4 +49,4 @@ SELECT title, summary, published_at FROM public.tnf_published_content WHERE kind
 Published CMS records may override editable homepage copy; review them if old text reappears. Search covers known site destinations and loaded published records, not a full-site crawler. Newsletter registration remains inactive. No invented news, partner logos or statistics. Maintenance mode remains governed by the existing backend flag. The public governance note was removed at the user's request; this is not evidence of formal Board adoption. Confirm rights and consent for public photographs. Internal meeting photographs remain excluded.
 
 TESTING
-Offline Chromium harness using the actual HTML/CSS/JS and embedded local assets, with mocked component and Supabase responses. Nine viewport widths from 320 to 1920 pixels passed horizontal overflow checks. Tested five-second loader, announcement placement and pause, hidden bar when no records exist, mobile menu and keyboard dismissal, search, back-to-top, reduced motion, image decoding, and separate dynamic news/events feeds. No JavaScript exceptions in the harness. The previews contain a simulated renovation announcement; live Supabase connectivity and real GitHub Pages deployment remain unverified. Preview uses system font fallback. No GitHub changes made.
+Offline Chromium harness using the actual HTML/CSS/JS with embedded local assets and mocked fetch responses. Nine viewport widths from 320 to 1920 pixels passed horizontal overflow checks. Verified the five-second loader, deep green announcement bar, mobile menu, keyboard dismissal, search and six news/events cases (empty, news only, events only, both, past event only and API failure). No JavaScript exceptions. Browser navigation to a real HTTP server was blocked in the test environment, so the previews use an inline offline harness, simulated renovation announcement and system font fallbacks. Live Supabase connectivity, web font loading and GitHub Pages deployment remain unverified. No GitHub changes made.
