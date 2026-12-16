@@ -1,5 +1,11 @@
 'use strict';
 (()=>{
+ const sectionNav=document.querySelector('.about-nav');
+ if(sectionNav && location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')==='/about'){
+   const about=sectionNav.querySelector('a[href="/about/"]'), mission=sectionNav.querySelector('a[href="/about/#mission"]');
+   function activeAbout(){const selected=location.hash==='#mission';about.toggleAttribute('aria-current',!selected);if(!selected)about.setAttribute('aria-current','page');mission.toggleAttribute('aria-current',selected);if(selected)mission.setAttribute('aria-current','location');}
+   addEventListener('hashchange',activeAbout);activeAbout();
+ }
  const loader=document.getElementById('loader');
  if(loader){setTimeout(()=>{loader.classList.add('done');setTimeout(()=>loader.remove(),450)},5000);}
  const top=document.getElementById('back-top'),progress=document.getElementById('scroll-progress');
