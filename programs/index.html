@@ -1,352 +1,39 @@
-<!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Our Programmes | Tyler Nicholas Foundation</title>
-  <meta name="description" content="The programmes the Tyler Nicholas Foundation builds for young Seychellois, leadership, education, exchanges, entrepreneurship and community service." />
-  <link rel="icon" href="https://i.ibb.co/BKLps0Qx/TNF-LOGO.jpg" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <script>
-    tailwind.config = { theme: { extend: {
-      fontFamily: { sans: ['Plus Jakarta Sans','sans-serif'] },
-      colors: { tnf: { green:'#2E9E44', greenDark:'#26863A', greenLight:'#EEF7EF', ink:'#152219', charcoal:'#0E1A13' } }
-    }}}
-  </script>
-  <style>
-    html{overflow-x:hidden}body{overflow-x:clip}
-    body{background-color:#f8fafc}
-    body.loading{overflow:hidden;height:100vh}
-    #loading-screen{transition:opacity .6s ease-out,visibility .6s}
-    .loader-spinner{border:4px solid rgba(46,158,68,.15);border-left-color:#2E9E44;border-radius:50%;width:52px;height:52px;animation:spin 1s linear infinite}
-    @keyframes spin{to{transform:rotate(360deg)}}
-    .page-hero{background:linear-gradient(120deg,#0E1A13 0%,#152219 45%,#26863A 130%)}
-    .card-ph{background:linear-gradient(135deg,#2E9E44,#0E1A13)}
-    ::-webkit-scrollbar{width:9px}::-webkit-scrollbar-track{background:#eef2ee}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:5px}::-webkit-scrollbar-thumb:hover{background:#2E9E44}
-    .line-clamp-3{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  </style>
-</head>
-<body class="font-sans text-gray-900 flex flex-col min-h-screen loading">
-
-  <div id="loading-screen" class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-white">
-    <img src="https://i.ibb.co/BKLps0Qx/TNF-LOGO.jpg" alt="TNF" class="h-20 w-20 object-contain rounded-2xl mb-6" />
-    <div class="loader-spinner mb-5"></div>
-    <h2 class="text-sm font-bold tracking-[.2em] uppercase text-tnf-ink">Tyler Nicholas Foundation</h2>
-  </div>
-
-  <div id="announcement-bar" class="hidden bg-tnf-green text-white text-center py-2.5 text-sm font-semibold z-50 relative"></div>
-
-  <!-- NAV -->
-  <nav class="bg-white/90 backdrop-blur-md text-tnf-ink sticky top-0 z-40 border-b border-gray-100 shadow-sm">
-    <div class="max-w-[1400px] mx-auto px-5 md:px-10 h-[68px] flex justify-between items-center">
-      <a href="/" class="flex items-center gap-3 shrink-0">
-        <img src="https://i.ibb.co/BKLps0Qx/TNF-LOGO.jpg" alt="TNF Logo" class="h-11 w-11 object-contain rounded-lg" />
-        <div class="font-extrabold text-[15px] leading-tight tracking-tight hidden sm:block">Tyler Nicholas<br><span class="text-tnf-green">Foundation</span></div>
-      </a>
-      <div class="hidden lg:flex items-center gap-1 text-[15px] font-semibold" id="primary-nav">
-        <a href="/" data-nav="/" class="nav-link px-3 py-2 rounded-lg text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors">Home</a>
-        <div class="relative group">
-          <button data-group="/about,/careers,/safeguarding,/contact" class="nav-link px-3 py-2 rounded-lg text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors flex items-center gap-1.5">About <i class="fa-solid fa-chevron-down text-[10px] opacity-60 group-hover:rotate-180 transition-transform"></i></button>
-          <div class="absolute top-full pt-2 w-64 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 left-0">
-            <div class="bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden py-1.5">
-              <a href="/about" class="flex items-center gap-3 px-4 py-2.5 text-[15px] text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors"><i class="fa-solid fa-circle-info w-4 text-center text-tnf-green"></i>About the Foundation</a>
-              <a href="/about#board" class="flex items-center gap-3 px-4 py-2.5 text-[15px] text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors"><i class="fa-solid fa-users w-4 text-center text-tnf-green"></i>Our Board &amp; Team</a>
-              <a href="/careers" class="flex items-center gap-3 px-4 py-2.5 text-[15px] text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors"><i class="fa-solid fa-briefcase w-4 text-center text-tnf-green"></i>Careers</a>
-              <a href="/safeguarding" class="flex items-center gap-3 px-4 py-2.5 text-[15px] text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors"><i class="fa-solid fa-shield-heart w-4 text-center text-tnf-green"></i>Safeguarding</a>
-              <a href="/contact" class="flex items-center gap-3 px-4 py-2.5 text-[15px] text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors"><i class="fa-solid fa-envelope w-4 text-center text-tnf-green"></i>Contact</a>
-            </div>
-          </div>
-        </div>
-        <a href="/programs" data-nav="/programs" class="nav-link px-3 py-2 rounded-lg text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors">Programs</a>
-        <a href="/opportunities" data-nav="/opportunities" class="nav-link px-3 py-2 rounded-lg text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors">Opportunities</a>
-        <div class="relative group">
-          <button data-group="/get-involved,/resources,/faq,/donate" class="nav-link px-3 py-2 rounded-lg text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors flex items-center gap-1.5">Get Involved <i class="fa-solid fa-chevron-down text-[10px] opacity-60 group-hover:rotate-180 transition-transform"></i></button>
-          <div class="absolute top-full pt-2 w-64 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 left-0">
-            <div class="bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden py-1.5">
-              <a href="/get-involved#interest" class="flex items-center gap-3 px-4 py-2.5 text-[15px] text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors"><i class="fa-solid fa-hand-holding-heart w-4 text-center text-tnf-green"></i>Volunteer &amp; Mentor</a>
-              <a href="/get-involved#submit" class="flex items-center gap-3 px-4 py-2.5 text-[15px] text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors"><i class="fa-solid fa-lightbulb w-4 text-center text-tnf-green"></i>Submit an Opportunity</a>
-              <a href="/resources" class="flex items-center gap-3 px-4 py-2.5 text-[15px] text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors"><i class="fa-solid fa-folder-open w-4 text-center text-tnf-green"></i>Resources &amp; Guides</a>
-              <a href="/faq" class="flex items-center gap-3 px-4 py-2.5 text-[15px] text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors"><i class="fa-solid fa-circle-question w-4 text-center text-tnf-green"></i>FAQ</a>
-              <a href="/donate" class="flex items-center gap-3 px-4 py-2.5 text-[15px] text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors"><i class="fa-solid fa-heart w-4 text-center text-tnf-green"></i>Donate</a>
-            </div>
-          </div>
-        </div>
-        <div class="relative group">
-          <button data-group="/news,/events" class="nav-link px-3 py-2 rounded-lg text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors flex items-center gap-1.5">News &amp; Events <i class="fa-solid fa-chevron-down text-[10px] opacity-60 group-hover:rotate-180 transition-transform"></i></button>
-          <div class="absolute top-full pt-2 w-64 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 right-0">
-            <div class="bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden py-1.5">
-              <a href="/news" class="flex items-center gap-3 px-4 py-2.5 text-[15px] text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors"><i class="fa-solid fa-newspaper w-4 text-center text-tnf-green"></i>Latest News</a>
-              <a href="/events" class="flex items-center gap-3 px-4 py-2.5 text-[15px] text-gray-600 hover:bg-tnf-greenLight hover:text-tnf-greenDark transition-colors"><i class="fa-solid fa-calendar-days w-4 text-center text-tnf-green"></i>Events</a>
-            </div>
-          </div>
-        </div>
-        <a href="/opportunities" class="ml-2 bg-tnf-green text-white px-5 py-2.5 rounded-lg hover:bg-tnf-greenDark transition-all shadow-sm transform hover:-translate-y-0.5 whitespace-nowrap">Find an Opportunity</a>
-      </div>
-      <button id="mobile-menu-btn" class="lg:hidden text-tnf-ink hover:text-tnf-green transition-colors text-2xl -mr-1" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
-    </div>
-  </nav>
-
-  <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-gray-100 sticky top-[68px] z-30 shadow-xl max-h-[calc(100vh-68px)] overflow-y-auto">
-    <div class="px-5 py-4 flex flex-col text-tnf-ink">
-      <a href="/" class="py-3 border-b border-gray-100 font-semibold hover:text-tnf-green transition-colors">Home</a>
-      <div class="py-3 border-b border-gray-100">
-        <div class="font-bold text-tnf-ink text-sm mb-1">About</div>
-        <a href="/about" class="mnav block py-2.5 pl-3 text-gray-600 hover:text-tnf-green transition-colors">About the Foundation</a>
-        <a href="/about#board" class="mnav block py-2.5 pl-3 text-gray-600 hover:text-tnf-green transition-colors">Our Board &amp; Team</a>
-        <a href="/careers" class="mnav block py-2.5 pl-3 text-gray-600 hover:text-tnf-green transition-colors">Careers</a>
-        <a href="/safeguarding" class="mnav block py-2.5 pl-3 text-gray-600 hover:text-tnf-green transition-colors">Safeguarding</a>
-        <a href="/contact" class="mnav block py-2.5 pl-3 text-gray-600 hover:text-tnf-green transition-colors">Contact</a>
-      </div>
-      <a href="/programs" class="py-3 border-b border-gray-100 font-semibold hover:text-tnf-green transition-colors">Programs</a>
-      <a href="/opportunities" class="py-3 border-b border-gray-100 font-semibold hover:text-tnf-green transition-colors">Opportunities</a>
-      <div class="py-3 border-b border-gray-100">
-        <div class="font-bold text-tnf-ink text-sm mb-1">Get Involved</div>
-        <a href="/get-involved#interest" class="mnav block py-2.5 pl-3 text-gray-600 hover:text-tnf-green transition-colors">Volunteer &amp; Mentor</a>
-        <a href="/get-involved#submit" class="mnav block py-2.5 pl-3 text-gray-600 hover:text-tnf-green transition-colors">Submit an Opportunity</a>
-        <a href="/resources" class="mnav block py-2.5 pl-3 text-gray-600 hover:text-tnf-green transition-colors">Resources &amp; Guides</a>
-        <a href="/faq" class="mnav block py-2.5 pl-3 text-gray-600 hover:text-tnf-green transition-colors">FAQ</a>
-        <a href="/donate" class="mnav block py-2.5 pl-3 text-gray-600 hover:text-tnf-green transition-colors">Donate</a>
-      </div>
-      <div class="py-3 border-b border-gray-100">
-        <div class="font-bold text-tnf-ink text-sm mb-1">News &amp; Events</div>
-        <a href="/news" class="mnav block py-2.5 pl-3 text-gray-600 hover:text-tnf-green transition-colors">Latest News</a>
-        <a href="/events" class="mnav block py-2.5 pl-3 text-gray-600 hover:text-tnf-green transition-colors">Events</a>
-      </div>
-      <a href="/opportunities" class="mt-4 bg-tnf-green text-white text-center font-bold py-3 rounded-lg hover:bg-tnf-greenDark transition-colors">Find an Opportunity</a>
-      <a href="/donate" class="mt-2 border-2 border-tnf-green text-tnf-greenDark text-center font-bold py-3 rounded-lg hover:bg-tnf-greenLight transition-colors">Donate</a>
-    </div>
-  </div>
-  <script>
-    (function(){
-      function apply(){
-        var path=location.pathname.replace(/\/index\.html$/,'').replace(/\/+$/,'')||'/';
-        function m(t){ if(!t)return false; t=t.replace(/#.*$/,''); if(t==='/')return path==='/'; return path===t||path.indexOf(t+'/')===0; }
-        document.querySelectorAll('#primary-nav [data-nav]').forEach(function(a){ if(m(a.getAttribute('data-nav'))){a.style.color='#26863A';a.style.backgroundColor='#EEF7EF';} });
-        document.querySelectorAll('#primary-nav [data-group]').forEach(function(b){ if(b.getAttribute('data-group').split(',').some(m)){b.style.color='#26863A';b.style.backgroundColor='#EEF7EF';} });
-        document.querySelectorAll('#mobile-menu a[href]').forEach(function(a){ if(m(a.getAttribute('href'))){a.style.color='#2E9E44';a.style.fontWeight='700';} });
-      }
-      if(document.readyState!=='loading')apply(); else document.addEventListener('DOMContentLoaded',apply);
-    })();
-  </script>
-
-  <main class="flex-grow w-full">
-
-    <!-- HERO -->
-    <header class="w-full pt-14 md:pt-20 pb-4 px-4">
-      <div class="max-w-6xl mx-auto" data-aos="fade-up">
-        <nav class="text-sm text-gray-400 mb-4"><a href="/" class="hover:text-tnf-green transition-colors">Home</a> <span class="mx-1.5">/</span> <span class="text-tnf-ink font-semibold">Programmes</span></nav>
-        <h1 class="text-4xl md:text-5xl font-extrabold text-tnf-ink leading-tight mb-4">Our programmes</h1>
-        <p class="text-lg text-gray-500 max-w-2xl leading-relaxed">We don't only share opportunities made by others, we build our own, so young Seychellois can do things that were out of reach before.</p>
-      </div>
-    </header>
-
-    <!-- INTRO -->
-    <section class="w-full py-24">
-      <div class="max-w-3xl mx-auto px-4 text-center" data-aos="fade-up">
-        <h2 class="text-3xl md:text-4xl font-bold text-tnf-ink mb-6 leading-tight">Experiences that help young people grow</h2>
-        <p id="programs-intro" class="text-lg text-gray-600 leading-relaxed">From leadership and public speaking to national exchanges, entrepreneurship and community service, our programmes give young Seychellois across every island the chance to learn, lead, connect and serve. Each one sits under one of our five areas of work.</p>
-      </div>
-    </section>
-
-    <!-- FLAGSHIP -->
-    <section id="flagship-section" class="w-full bg-white border-y border-gray-100 py-24 hidden">
-      <div class="max-w-6xl mx-auto px-4">
-        <div class="max-w-2xl mb-14" data-aos="fade-up">
-          <span class="inline-block bg-tnf-greenLight text-tnf-greenDark text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-4">Flagship</span>
-          <h2 class="text-3xl md:text-4xl font-bold text-tnf-ink mb-3">Our flagship programmes</h2>
-          <p class="text-lg text-gray-500 leading-relaxed">The signature experiences we're most proud of.</p>
-        </div>
-        <div id="flagship-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
-      </div>
-    </section>
-
-    <!-- ALL PROGRAMMES -->
-    <section class="w-full py-24">
-      <div class="max-w-6xl mx-auto px-4">
-        <div class="max-w-2xl mb-10" data-aos="fade-up">
-          <h2 class="text-3xl md:text-4xl font-bold text-tnf-ink mb-3">Explore our programmes</h2>
-          <p class="text-lg text-gray-500 leading-relaxed">Browse everything we run, or filter by area of work.</p>
-        </div>
-        <div id="filter-pills" class="flex flex-wrap gap-2.5 mb-12"></div>
-        <div id="programs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <p class="text-gray-400 italic col-span-full text-center py-10" id="programs-status">Loading programmes…</p>
-        </div>
-        <div id="filter-empty" class="hidden text-center py-16 text-gray-400 italic">No programmes in this area yet, check back soon.</div>
-      </div>
-    </section>
-
-    <!-- CTA -->
-    <section class="page-hero w-full py-24">
-      <div class="max-w-3xl mx-auto px-4 text-center text-white" data-aos="fade-up">
-        <h2 class="text-3xl md:text-4xl font-bold mb-4">Want to take part, or help us run them?</h2>
-        <p class="text-white/85 text-lg mb-9 max-w-xl mx-auto font-light leading-relaxed">Find an opportunity that's open now, or get involved as a volunteer, mentor or partner.</p>
-        <div class="flex flex-col sm:flex-row justify-center gap-4">
-          <a href="/opportunities" class="bg-tnf-green hover:bg-tnf-greenDark text-white font-bold py-3.5 px-8 rounded-lg transition-colors shadow-lg w-full sm:w-auto">Find an Opportunity</a>
-          <a href="/get-involved" class="bg-white/10 border border-white/40 hover:bg-white hover:text-tnf-ink text-white font-bold py-3.5 px-8 rounded-lg transition-all w-full sm:w-auto">Get Involved</a>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- FOOTER -->
-  <footer class="bg-tnf-charcoal text-white pt-20 pb-10 px-6 md:px-12 border-t-[6px] border-tnf-green">
-    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-14">
-      <div>
-        <div class="flex items-center gap-3 mb-5"><img src="https://i.ibb.co/BKLps0Qx/TNF-LOGO.jpg" alt="TNF" class="h-12 w-12 object-contain rounded-lg bg-white p-1" /><div class="font-extrabold leading-tight">Tyler Nicholas<br>Foundation</div></div>
-        <p class="text-sm text-gray-400 mb-4 max-w-sm leading-relaxed">Empowering young people across Seychelles through education, opportunity, leadership, community service and innovation.</p>
-        <p class="text-tnf-green font-semibold text-sm">For the Youth. For the Islands. For Tomorrow.</p>
-        <div id="footer-social" class="flex space-x-3 mt-5"></div>
-      </div>
-      <div class="flex flex-col space-y-3 text-sm"><h4 class="font-bold text-base mb-2">Explore</h4>
-        <a href="/about" class="text-gray-400 hover:text-tnf-green transition-colors">About</a>
-        <a href="/programs" class="text-gray-400 hover:text-tnf-green transition-colors">Programs</a>
-        <a href="/opportunities" class="text-gray-400 hover:text-tnf-green transition-colors">Opportunities</a>
-        <a href="/news" class="text-gray-400 hover:text-tnf-green transition-colors">News</a>
-        <a href="/events" class="text-gray-400 hover:text-tnf-green transition-colors">Events</a>
-      </div>
-      <div class="flex flex-col space-y-3 text-sm"><h4 class="font-bold text-base mb-2">Get Involved</h4>
-        <a href="/volunteer" class="text-gray-400 hover:text-tnf-green transition-colors">Volunteer</a>
-        <a href="/get-involved" class="text-gray-400 hover:text-tnf-green transition-colors">Mentor</a>
-        <a href="/partners" class="text-gray-400 hover:text-tnf-green transition-colors">Partner</a>
-        <a href="/opportunities" class="text-gray-400 hover:text-tnf-green transition-colors">Submit an Opportunity</a>
-      </div>
-      <div class="flex flex-col space-y-3 text-sm"><h4 class="font-bold text-base mb-2">Organisation</h4>
-        <a href="/about#board" class="text-gray-400 hover:text-tnf-green transition-colors">Our Board</a>
-        <a href="/safeguarding" class="text-gray-400 hover:text-tnf-green transition-colors">Safeguarding</a>
-        <a href="/contact" class="text-gray-400 hover:text-tnf-green transition-colors">Contact</a>
-        <a href="/careers" class="text-gray-400 hover:text-tnf-green transition-colors">Careers</a>
-        <a href="/donate" class="text-gray-400 hover:text-tnf-green transition-colors">Donate</a>
-        <a href="/resources" class="text-gray-400 hover:text-tnf-green transition-colors">Resources</a>
-        <a href="/faq" class="text-gray-400 hover:text-tnf-green transition-colors">FAQ</a>
-        <a href="/login" class="text-gray-400 hover:text-tnf-green transition-colors">Board Login</a>
-      </div>
-    </div>
-    <div class="max-w-7xl mx-auto border-t border-white/10 pt-8 text-center text-xs text-gray-500">
-      <p class="font-bold text-white text-sm mb-2">Tyler Nicholas Foundation</p>
-      <p>&copy; <span id="current-year"></span> Tyler Nicholas Foundation · Republic of Seychelles</p>
-      <p class="mt-2 text-xs text-gray-500"><a href="/privacy" class="hover:text-tnf-green transition-colors">Privacy Policy</a> <span class="mx-1.5">|</span> <a href="/terms" class="hover:text-tnf-green transition-colors">Terms of Use</a></p>
-    </div>
-  </footer>
-
-  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-  <script>
-    window.addEventListener('load',()=>{const l=document.getElementById('loading-screen');setTimeout(()=>{l.style.opacity='0';l.style.visibility='hidden';document.body.classList.remove('loading');AOS.init({duration:800,once:true,offset:60});},700);});
-    document.getElementById('mobile-menu-btn').addEventListener('click',()=>document.getElementById('mobile-menu').classList.toggle('hidden'));
-    document.getElementById('current-year').innerText=new Date().getFullYear();
-    (function(){ if(!location.hash) return; let n=0, stop=false; const cancel=()=>{stop=true;};
-      ['wheel','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,cancel,{passive:true,once:true}));
-      const iv=setInterval(()=>{ if(stop){clearInterval(iv);return;} const t=document.querySelector(location.hash); if(t) t.scrollIntoView({block:'start'}); if(++n>=14) clearInterval(iv); },140); })();
-
-    const esc=s=>(s==null?'':String(s)).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-
-    function progCard(p,deptName){
-      const media=p.cover_url
-        ? `<div class="h-44 overflow-hidden"><img src="${esc(p.cover_url)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt=""></div>`
-        : `<div class="h-44 bg-gradient-to-br from-tnf-green to-emerald-700 flex items-center justify-center relative overflow-hidden"><i class="fa-solid fa-compass text-white/25 text-6xl group-hover:scale-110 transition-transform duration-500"></i></div>`;
-      const badge = p.is_flagship ? `<span class="absolute top-3 right-3 bg-white/95 text-tnf-greenDark text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full shadow-sm">Flagship</span>` : '';
-      return `<a href="/programs/program?slug=${encodeURIComponent(p.slug)}" data-dept="${p.department_id||'none'}" class="prog-card group flex flex-col bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all">
-        <div class="relative">${media}${badge}</div>
-        <div class="p-6 flex flex-col flex-1">
-          ${deptName?`<p class="text-xs font-bold text-tnf-green mb-2">${esc(deptName)}</p>`:''}
-          <h3 class="text-lg font-bold text-tnf-ink mb-2 group-hover:text-tnf-green transition-colors leading-snug">${esc(p.title)}</h3>
-          ${p.summary?`<p class="text-gray-500 text-sm leading-relaxed line-clamp-3 mb-5">${esc(p.summary)}</p>`:'<div class="mb-5"></div>'}
-          <span class="mt-auto text-tnf-green font-bold text-sm inline-flex items-center">Learn more <i class="fa-solid fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i></span>
-        </div>
-      </a>`;
-    }
-
-    document.addEventListener('DOMContentLoaded',()=>{
-      const wait=setInterval(()=>{
-        if(!window.supabase)return; clearInterval(wait);
-        const db=window.supabase.createClient('https://mcnemlwalcgdlmclijxc.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1jbmVtbHdhbGNnZGxtY2xpanhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY5NDMzNTAsImV4cCI6MjEwMjUxOTM1MH0.jVPTsfz7Htho4EZKvHzlgr1vSkj41EuVpMBgaHzLm-Q');
-
-        // Site settings
-        (async()=>{try{const{data:s}=await db.from('site_settings').select('*').maybeSingle();if(!s)return;
-          if(s.programs_intro)document.getElementById('programs-intro').innerText=s.programs_intro;
-          if(s.announcement_active&&s.announcement_text){const b=document.getElementById('announcement-bar');b.classList.remove('hidden');b.innerHTML=s.announcement_url?`<a href="${esc(s.announcement_url)}" class="hover:underline block w-full">${esc(s.announcement_text)}</a>`:esc(s.announcement_text);}
-          const links=s.social_links||{},fs=document.getElementById('footer-social');
-          [['facebook','fa-facebook-f'],['instagram','fa-instagram'],['x','fa-x-twitter'],['linkedin','fa-linkedin-in'],['youtube','fa-youtube'],['tiktok','fa-tiktok'],['threads','fa-threads']].forEach(([k,ic])=>{if(links[k]){const a=document.createElement('a');a.href=links[k];a.target='_blank';a.rel='noopener';a.className='w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-tnf-green hover:scale-110 transition-all';a.setAttribute('aria-label',k);a.innerHTML=`<i class="fa-brands ${ic}"></i>`;fs.appendChild(a);}});
-        }catch(e){}})();
-
-        // Programmes + pillars
-        (async()=>{
-          const grid=document.getElementById('programs-grid'), status=document.getElementById('programs-status'), pills=document.getElementById('filter-pills'), femp=document.getElementById('filter-empty');
-          try{
-            const [dRes,pRes]=await Promise.all([
-              db.from('departments').select('id,name,sort_order').order('sort_order'),
-              db.from('programs').select('title,slug,summary,cover_url,department_id,is_flagship').eq('is_published',true).order('is_flagship',{ascending:false}).order('sort_order')
-            ]);
-            const depts=dRes.data||[], progs=pRes.data||[];
-            const deptName=Object.fromEntries(depts.map(d=>[d.id,d.name]));
-
-            // Flagship highlight
-            const flags=progs.filter(p=>p.is_flagship);
-            if(flags.length){
-              document.getElementById('flagship-section').classList.remove('hidden');
-              document.getElementById('flagship-grid').innerHTML=flags.slice(0,4).map(p=>progCard(p,deptName[p.department_id])).join('');
-            }
-
-            if(!progs.length){ status.innerText='Our programmes are being developed, check back soon.'; return; }
-
-            // Grid (all published)
-            grid.innerHTML=progs.map(p=>progCard(p,deptName[p.department_id])).join('');
-
-            // Filter pills (only pillars that have programmes)
-            const counts={}; progs.forEach(p=>{const k=p.department_id||'none';counts[k]=(counts[k]||0)+1;});
-            const mkPill=(label,val,count)=>{const b=document.createElement('button');b.dataset.filter=val;b.className='filter-pill px-5 py-2.5 rounded-full font-semibold text-sm border transition-all';b.innerHTML=`${label}<span class="opacity-60 ml-1.5">${count}</span>`;return b;};
-            pills.appendChild(mkPill('All programmes','all',progs.length));
-            depts.forEach(d=>{ if(counts[d.id]) pills.appendChild(mkPill(d.name,d.id,counts[d.id])); });
-            if(counts['none']) pills.appendChild(mkPill('Other','none',counts['none']));
-
-            const cards=[...grid.querySelectorAll('.prog-card')];
-            function setFilter(val){
-              pills.querySelectorAll('.filter-pill').forEach(b=>{const on=b.dataset.filter===val; b.classList.toggle('bg-tnf-green',on);b.classList.toggle('text-white',on);b.classList.toggle('border-tnf-green',on);b.classList.toggle('bg-white',!on);b.classList.toggle('text-tnf-ink',!on);b.classList.toggle('border-gray-200',!on);});
-              let shown=0; cards.forEach(c=>{const m=(val==='all'||c.dataset.dept===val);c.style.display=m?'':'none';if(m)shown++;});
-              femp.classList.toggle('hidden',shown>0);
-            }
-            pills.querySelectorAll('.filter-pill').forEach(b=>b.addEventListener('click',()=>setFilter(b.dataset.filter)));
-            setFilter('all');
-          }catch(e){ status.innerText='Programmes will appear here soon.'; }
-        })();
-
-      },80);
-    });
-  </script>
-<!-- SLOW-LOAD APOLOGY -->
-<script>
-(function(){setTimeout(function(){var l=document.getElementById('loading-screen');if(!l)return;var cs=getComputedStyle(l);if(l.style.visibility==='hidden'||cs.opacity==='0'||cs.display==='none')return;if(document.getElementById('load-delay-msg'))return;var m=document.createElement('p');m.id='load-delay-msg';m.style.cssText='margin-top:1rem;max-width:22rem;text-align:center;padding:0 1.5rem;font-size:.8rem;line-height:1.6;color:#6b7280';m.textContent='We apologise for the delay. We are still preparing everything for you \u2014 thank you for your patience.';l.appendChild(m);},3000);})();
-</script>
-<!-- ROTATING ANNOUNCEMENT BAR -->
-<script>
-(function(){
-  var U='https://mcnemlwalcgdlmclijxc.supabase.co',K='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1jbmVtbHdhbGNnZGxtY2xpanhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY5NDMzNTAsImV4cCI6MjEwMjUxOTM1MH0.jVPTsfz7Htho4EZKvHzlgr1vSkj41EuVpMBgaHzLm-Q';
-  var bar=document.getElementById('announcement-bar'); if(!bar)return;
-  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  function go(){
-    if(!window.supabase)return setTimeout(go,150);
-    var db=window.supabase.createClient(U,K);
-    db.from('announcements').select('title,body,is_pinned,link,created_at').eq('is_public',true).order('is_pinned',{ascending:false}).order('created_at',{ascending:false}).limit(8).then(function(r){
-      var rows=(r&&r.data)||[]; if(!rows.length)return;
-      function html(a){ var t=(a.title||'')+(a.body?' — '+a.body:''); return a.link?'<a href="'+esc(a.link)+'" class="hover:underline block w-full">'+esc(t)+'</a>':esc(t); }
-      var i=0; bar.classList.remove('hidden'); bar.style.transition='opacity .4s'; bar.innerHTML=html(rows[0]);
-      if(rows.length>1){ setInterval(function(){ bar.style.opacity='0'; setTimeout(function(){ i=(i+1)%rows.length; bar.innerHTML=html(rows[i]); bar.style.opacity='1'; },400); },6000); }
-    });
-  }
-  setTimeout(go,600);
-})();
-</script>
-<!-- Elfsight AI Chatbot -->
-<script src="https://elfsightcdn.com/platform.js" async></script>
-<div style="position:fixed;width:0;height:0;bottom:0;right:0;overflow:visible;z-index:60"><div class="elfsight-app-a5e64f50-7e55-4524-ad9b-420aa1626474" data-elfsight-app-lazy></div></div>
-</body>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#416d25"><meta name="description" content="Explore the Tyler Nicholas Foundation’s flagship programmes and community initiatives in Seychelles."><title>Programmes | Tyler Nicholas Foundation</title><link rel="canonical" href="https://tyler-nicholas-foundation.online/programs/"><link rel="icon" href="/assets/tnf-home/favicon.png" type="image/png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/tnf-about/about.css?v=2"><link rel="stylesheet" href="/components/site.css?v=6"><script defer src="/components/site.js?v=6"></script><script defer src="/assets/tnf-about/about.js?v=2"></script><noscript><style>.loader{display:none!important}</style></noscript><link rel="stylesheet" href="/assets/tnf-programmes/programmes.css?v=1"><script defer src="/assets/tnf-programmes/programmes.js?v=1"></script></head><body><a class="skip" href="#main">Skip to content</a><div aria-hidden="true" class="loader" id="loader"><svg class="loader-waves" preserveAspectRatio="none" viewBox="0 0 1440 300"><path d="M0 100Q360 260 720 140T1440 110V300H0Z" fill="#e1efd1"></path><path d="M0 180Q360 60 720 190T1440 140V300H0Z" fill="#8bc53f" opacity=".42"></path><path d="M0 230Q360 120 720 235T1440 200V300H0Z" fill="#416d25" opacity=".12"></path></svg><div class="loader-brand"><img alt="" height="116" src="/assets/tnf-home/mark.png" width="116"/><strong>Tyler Nicholas Foundation</strong><span>For the Youth. For the Islands. For Tomorrow.</span><div class="loader-line"></div></div></div><div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div><div class="tnf-nav-slot" data-tnf-component="navbar"><div class="tnf-fallback-nav"><a href="/"><img alt="Tyler Nicholas Foundation" width="56" height="56" src="/assets/tnf-home/mark.png"></a><a href="/about/">About</a><a href="/programs/" aria-current="page">Programmes</a><a href="/opportunities/">Opportunities</a><a href="/get-involved/">Get Involved</a><a href="/contact/">Contact</a></div></div><main id="main">
+<div class="page-title"><div class="wrap"><h1>Our Programmes</h1></div></div>
+<nav class="about-nav programme-nav" aria-label="Programmes page sections"><div class="wrap">
+<a href="#flagship-programmes">Flagship Programmes</a><a href="#additional-programmes" id="additional-programmes-link" hidden>Other Programmes</a><a href="#programme-governance">Governance</a><a href="#programme-partnerships">Partnerships</a><a href="#programme-enquiries">Enquiries</a>
+</div></nav>
+<section class="section programmes-intro">
+<div class="wrap split"><div><h2>Turning our mission into meaningful action.</h2></div><div class="intro-text"><p>The Tyler Nicholas Foundation brings its mission to life through programmes that respond to the needs of Seychelles. Our work connects youth empowerment, education, community service, innovation and sustainability, creating opportunities for people to participate in the development of our islands.</p><p>Our flagship programmes each address a distinct area of need while sharing a common commitment to stronger communities, meaningful opportunities and a more inclusive future.</p></div></div>
+</section>
+<section class="section flagship-section" id="flagship-programmes" aria-labelledby="flagship-title">
+<div class="wrap">
+<div class="section-head centred-heading"><h2 id="flagship-title">Our Flagship Programmes</h2><p>Three programmes with a shared commitment to Seychelles.</p></div>
+<div class="flagship-list">
+<article class="flagship-row" id="foodshare">
+<a class="flagship-logo" href="/#foodshare-seychelles" aria-label="Explore FoodShare Seychelles on the homepage"><img src="/assets/tnf-programmes/foodshare-logo-v7.webp" alt="FoodShare Seychelles" width="794" height="749" loading="lazy"></a>
+<div class="flagship-copy"><h3>FoodShare Seychelles</h3><p>FoodShare Seychelles seeks to address food insecurity and reduce food waste by encouraging a culture of sharing, solidarity and responsible use of food across our communities.</p><p>Its purpose is to bring individuals, businesses and community organisations together in support of those who need assistance, while promoting awareness of food waste and collective responsibility.</p><a class="link flagship-link" href="/#foodshare-seychelles">Explore FoodShare Seychelles</a></div>
+</article>
+<article class="flagship-row" id="snmun">
+<a class="flagship-logo" href="/#seychelles-national-model-united-nations" aria-label="Explore Seychelles National Model United Nations on the homepage"><img src="/assets/tnf-programmes/snmun-logo-v7.webp" alt="Seychelles National Model United Nations" width="850" height="805" loading="lazy"></a>
+<div class="flagship-copy"><h3>Seychelles National Model United Nations</h3><p>SNMUN is the Foundation’s national youth diplomacy, international relations and leadership education programme. It encourages young people to understand global affairs, research international issues and engage constructively with different perspectives.</p><p>Through its academy, conference programme, school network and year-round diplomatic activities, SNMUN aims to develop skills in debate, negotiation, critical thinking and public speaking, preparing young Seychellois to participate confidently in national and international dialogue.</p><a class="link flagship-link" href="/#seychelles-national-model-united-nations">Explore Seychelles National Model United Nations</a></div>
+</article>
+<article class="flagship-row" id="pulse">
+<a class="flagship-logo" href="/#project-pulse" aria-label="Explore Project Pulse on the homepage"><img src="/assets/tnf-programmes/pulse-logo-v7.webp" alt="Project Pulse" width="850" height="550" loading="lazy"></a>
+<div class="flagship-copy"><h3>Project Pulse</h3><p>Project Pulse is a student wellbeing initiative focused on using digital technology to support regular wellbeing check-ins within educational institutions across Seychelles.</p><p>Its purpose is to encourage a more supportive educational environment, make it easier for students to express how they are doing and help schools better understand student wellbeing needs. The initiative places dignity, responsible handling of information and the wellbeing of every student at the heart of its approach.</p><a class="link flagship-link" href="/#project-pulse">Explore Project Pulse</a></div>
+</article>
+</div></div>
+</section>
+<section class="section soft" id="additional-programmes" aria-labelledby="additional-title" hidden>
+<div class="wrap"><div class="section-head"><h2 id="additional-title">Other Programmes &amp; Initiatives</h2><p>Discover further opportunities and initiatives from the Foundation.</p></div><div id="additional-programmes-list" class="additional-list"></div></div>
+</section>
+<section class="section programme-governance" id="programme-governance" aria-labelledby="governance-title">
+<div class="wrap split"><div><h2 id="governance-title">Programme governance</h2></div><div class="intro-text"><p>Our flagship programmes are governed by the Office of the Chairman and the Office of the Chief Executive Officer. Together, these offices provide strategic oversight and executive coordination, ensuring that the programmes remain aligned with the Foundation’s mission, values and institutional priorities. Their oversight supports responsible planning, the coordination of programme activities and accountability for the resources entrusted to the Foundation, with the relevant Directors General contributing within their respective portfolios.</p><p><a class="link" href="/governance/">Learn about the Foundation’s governance</a></p></div></div>
+</section>
+<section class="section soft" id="programme-partnerships" aria-labelledby="partnerships-title">
+<div class="wrap split"><div><h2 id="partnerships-title">Working in partnership</h2></div><div class="intro-text"><p>Meaningful programmes are built through cooperation. The Foundation welcomes collaboration with educational institutions, businesses, civil society organisations and public and international partners whose priorities align with our mission. Through responsible partnerships, we seek to bring together expertise, resources and opportunities that deliver lasting value for Seychelles.</p><p><a class="link" href="mailto:partnerships@tyler-nicholas-foundation.online">Contact our partnerships office</a></p></div></div>
+</section>
+<section class="section programme-enquiries" id="programme-enquiries" aria-labelledby="enquiries-title">
+<div class="wrap"><h2 id="enquiries-title">Programme enquiries</h2><p class="intro-text">For information about our programmes, participation or opportunities to collaborate, please contact the Foundation.</p><a class="programme-email" href="mailto:programmes@tyler-nicholas-foundation.online"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m2 6 10 7 10-7"/></svg><span>programmes@tyler-nicholas-foundation.online</span></a></div>
+</section>
+</main><div data-tnf-component="footer"><footer class="tnf-footer tnf-fallback-footer"><a href="/contact/">Contact</a> · <a href="/privacy/">Privacy</a> · <a href="/management/">Management Portal</a><p>© 2026 Tyler Nicholas Foundation. All rights reserved.</p></footer></div><button class="back-top" id="back-top" aria-label="Back to top" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 15 7-7 7 7"/></svg></button></body></html>

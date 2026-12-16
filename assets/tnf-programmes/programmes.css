@@ -1,0 +1,48 @@
+/* Programmes page, using the existing TNF shared design and site components. */
+.programme-nav a{color:#465547}
+.programme-nav a:hover,.programme-nav a:focus-visible{color:var(--green);background:var(--soft)}
+.programmes-intro h2{max-width:520px}
+#main .programme-nav+section{padding-top:clamp(46px,5.5vw,80px)}
+.flagship-section{background:#f3f7ee}
+.centred-heading{margin-inline:auto;text-align:center;margin-bottom:clamp(28px,5vw,56px)}
+.centred-heading p{font-size:clamp(15px,1.3vw,18px)}
+.flagship-list{max-width:1150px;margin-inline:auto;display:grid}
+.flagship-row{display:grid;grid-template-columns:minmax(170px,.65fr) minmax(0,1.55fr);align-items:center;gap:clamp(28px,6vw,104px);padding:clamp(30px,5vw,68px) 0;border-top:1px solid #d4e2cd}
+.flagship-row:last-child{border-bottom:1px solid #d4e2cd}
+.flagship-logo{min-width:0;display:flex;justify-content:center;align-items:center;border-radius:12px}
+.flagship-logo img{max-width:100%;width:clamp(155px,21vw,270px);height:clamp(140px,19vw,240px);object-fit:contain;transition:transform .25s ease}
+.flagship-logo:hover img{transform:scale(1.035)}
+.flagship-copy{min-width:0}
+.flagship-copy h3{font-size:clamp(25px,3vw,39px);letter-spacing:-.04em;margin:0 0 20px}
+.flagship-copy p{font-size:clamp(15px,1.3vw,18px);line-height:1.8;color:#4c5a4b}
+.flagship-link{display:inline-block;margin-top:20px;font-size:14px}
+.additional-list{display:grid;gap:0}
+.additional-entry{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:30px 0;border-top:1px solid var(--line)}
+.additional-entry.has-image{grid-template-columns: minmax(125px,.4fr) minmax(0,1fr);align-items:start}
+.additional-entry h3{margin:0 0 12px}
+.additional-entry p{line-height:1.75;overflow-wrap:anywhere;white-space:pre-line}
+.additional-image{display:block;max-width:100%;width:100%;height:auto;max-height:220px;object-fit:contain;background:transparent;border-radius:12px}
+.additional-details{margin-top:18px}
+.additional-details summary{color:var(--green);font-weight:700;cursor:pointer;line-height:1.6}
+.additional-details summary:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+.additional-details h4{font-size:17px;margin:20px 0 8px}
+.additional-details p,.additional-details ul{margin-top:10px}
+.additional-details img,.additional-details video{max-width:100%;max-height:350px;object-fit:contain;margin:16px 0;border-radius:10px}
+.additional-details ul{padding-left:20px;color:var(--muted)}
+.additional-entry .link{display:inline-block;margin-top:13px}
+.programme-governance{background:#fff}
+.programme-enquiries{text-align:center;background:#183521;color:white}
+.programme-enquiries h2{color:white;margin-bottom:18px}
+.programme-enquiries p{max-width:680px;margin-inline:auto;color:#e0ead9}
+.programme-email{display:inline-flex;max-width:100%;gap:10px;align-items:center;justify-content:center;color:#d2ecb0;font-size:clamp(14px,1.5vw,19px);font-weight:700;text-decoration:underline;text-underline-offset:5px;margin-top:24px}
+.programme-email span{min-width:0;overflow-wrap:anywhere}
+.programme-email svg{flex:none}
+@media(max-width:700px){
+ .flagship-row{grid-template-columns:1fr;gap:22px;text-align:center;padding:34px 0}
+ .flagship-logo img{width:190px;height:165px}
+ .flagship-copy h3{margin-bottom:14px}
+ .flagship-link{margin-top:16px}
+ .additional-entry.has-image{grid-template-columns:1fr}
+ .additional-image{max-height:175px;max-width:220px;justify-self:start}
+}
+@media(prefers-reduced-motion:reduce){.flagship-logo img{transition:none}.flagship-logo:hover img{transform:none}}
