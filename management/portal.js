@@ -1,5 +1,5 @@
 import {CONFIG} from './config.js?v=2.3';
-import {installModules} from './modules.js?v=2.3-opportunities-1';
+import {installModules} from './modules.js?v=2.3-involved-1';
 const $=id=>document.getElementById(id), E=(tag,attrs={},...children)=>{const n=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(v===undefined||v===null)continue;if(k==='class')n.className=v;else if(k==='text')n.textContent=v;else if(k.startsWith('on'))n.addEventListener(k.slice(2),v);else if(k==='checked'||k==='disabled'||k==='hidden')n[k]=!!v;else n.setAttribute(k,String(v));}for(const c of children.flat(Infinity)){if(c!==null&&c!==undefined)n.append(c instanceof Node?c:document.createTextNode(String(c)));}return n;};
 const button=(text,fn,primary=false)=>E('button',{type:'button',class:'btn'+(primary?' primary':''),onclick:async e=>{const b=e.currentTarget;if(b.disabled)return;b.disabled=true;try{await fn(e);}catch(err){toast(err.message||'Request failed');}finally{b.disabled=false;}}},text);
 const unwrap=r=>{if(r.error)throw new Error(r.error.message);return r.data;};

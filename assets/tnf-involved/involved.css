@@ -1,0 +1,50 @@
+/* Shared Get Involved page styling. Scoped to these newly added pages. */
+.involved-nav a:hover,.involved-nav a:focus-visible{background:var(--soft);color:var(--green)}
+.involved-list{display:grid;max-width:1150px;margin-inline:auto}
+.involved-row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(22px,5vw,84px);padding:clamp(24px,3.5vw,44px) 0;border-top:1px solid #dce5d8;align-items:start}
+.involved-row:last-child{border-bottom:1px solid #dce5d8}.involved-row h3{font-size:clamp(23px,2.6vw,32px);letter-spacing:-.035em}
+.involved-row p{font-size:clamp(15px,1.3vw,17px);line-height:1.8}
+.involved-row .link{display:inline-block;margin-top:13px;font-size:14px}
+.involved-pill-list{display:flex;flex-wrap:wrap;gap:12px}
+.involved-pill-list span{border:1px solid #d9e4d6;background:#fff;border-radius:999px;padding:12px 18px;color:var(--green);font-weight:650;font-size:14px;min-height:42px}
+.involved-form-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,6vw,84px);align-items:start}
+.involved-form-layout h2{margin-bottom:20px}.involved-form-layout .intro-text p{margin:0}
+.form-note{font-size:13px;line-height:1.7;color:var(--muted);margin-top:14px}
+.involved-form{min-width:0;padding:clamp(20px,3vw,32px);background:white;border:1px solid #dbe5d8;border-radius:18px;display:grid;gap:20px}
+.involved-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.involved-fields .field-wide{grid-column:1/-1}
+.involved-form label,.career-filters label{display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700;color:var(--ink);min-width:0}
+.involved-form input:not([type=checkbox]),.involved-form select,.involved-form textarea,.career-filters input,.career-filters select{width:100%;min-width:0;padding:12px 13px;border:1px solid #cbd8c8;border-radius:9px;font:inherit;font-weight:500;font-size:14px;background:white;color:var(--ink)}
+.involved-form textarea{resize:vertical}
+.involved-form input:focus,.involved-form select:focus,.involved-form textarea:focus,.career-filters input:focus,.career-filters select:focus{outline:2px solid var(--lime);outline-offset:1px}
+.involved-form fieldset{display:grid;gap:15px;border:1px solid #cbd8c8;border-radius:12px;padding:17px;min-width:0;margin:0}
+.involved-form fieldset legend{font-size:14px;font-weight:750;color:var(--green);padding:0 6px}
+.involved-form .involved-check{display:flex;flex-direction:row;align-items:flex-start;gap:9px;font-weight:550;line-height:1.6}
+.involved-check input{width:18px;height:18px;margin:3px 0 0;flex:none;accent-color:#416d25}
+.involved-primary{border:0;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;color:#fff;background:#416d25;padding:12px 20px;min-height:44px;font-size:14px;font-weight:700;cursor:pointer;text-decoration:none;transition:background .2s}
+.involved-primary:hover{background:#284917;color:white}.involved-form .involved-primary{justify-self:start}
+.form-feedback{font-size:13px;line-height:1.7;color:var(--green);margin:0}
+.involved-contact{text-align:center;background:#183521;color:white}
+.involved-contact h2{color:white;margin-bottom:16px}
+.involved-contact p{color:#e1ebdc;max-width:700px;margin-inline:auto}
+.involved-contact-mail{display:inline-block;font-size:clamp(14px,1.5vw,19px);font-weight:700;color:#cae79f;margin-top:20px;text-decoration:underline;text-underline-offset:5px;overflow-wrap:anywhere}
+.recognition-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:22px;margin-top:30px}
+.recognition-entry{border-top:1px solid var(--line);padding:20px 0;text-align:center;min-width:0}
+.recognition-entry img{width:120px;height:100px;object-fit:contain;margin:0 auto 12px}
+.recognition-entry strong{display:block;font-size:16px;overflow-wrap:anywhere;color:var(--ink)}
+.recognition-entry p{font-size:13px;color:var(--green);margin-top:6px}
+.career-filters{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);gap:18px;background:var(--soft);padding:20px;border-radius:14px;margin-bottom:26px}
+.career-state{font-size:14px;color:var(--muted);margin-bottom:18px}
+.career-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,.3fr);gap:24px;align-items:start;border-top:1px solid var(--line);padding:24px 0}
+.career-entry:last-child{border-bottom:1px solid var(--line)}
+.career-entry h3{font-size:clamp(21px,2.5vw,29px);margin-bottom:11px;overflow-wrap:anywhere}
+.career-entry p{white-space:pre-line;overflow-wrap:anywhere;line-height:1.7}
+.career-meta{display:flex;flex-wrap:wrap;gap:10px 16px;color:var(--green);font-weight:650;font-size:13px;margin-bottom:12px}
+.career-action{display:flex;flex-direction:column;gap:10px;align-items:flex-end;text-align:right;font-size:13px;color:var(--muted)}
+.career-detail{margin-top:17px}.career-detail summary{color:var(--green);font-weight:700;cursor:pointer}
+.career-detail h4{margin:16px 0 8px;font-size:17px}
+.career-detail ul{padding-left:20px}
+@media(max-width:800px){.involved-row,.involved-form-layout{grid-template-columns:1fr;gap:20px}.career-entry{grid-template-columns:1fr}.career-action{align-items:flex-start;text-align:left}.career-filters{grid-template-columns:1fr}}
+@media(max-width:560px){.involved-fields{grid-template-columns:1fr}.involved-fields .field-wide{grid-column:auto}.involved-form{padding:18px}}
+@media(prefers-reduced-motion:reduce){.involved-primary{transition:none}}
+.involved-primary:disabled{opacity:.55;cursor:not-allowed}
