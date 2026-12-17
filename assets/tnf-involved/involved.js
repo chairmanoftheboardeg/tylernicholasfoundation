@@ -6,23 +6,6 @@ const mail=(prefix,subject,body)=>'mailto:'+prefix+'@'+domain+'?subject='+encode
 function dataFor(form){return Object.fromEntries(new FormData(form).entries());}
 function updateGuardian(){const a=$('vol-age');if(!a)return;const minor=a.value==='13–17';const box=$('guardian-fields');box.hidden=!minor;for(const control of box.querySelectorAll('input')){control.disabled=!minor;control.required=minor;if(!minor&&control.type==='checkbox')control.checked=false;}$('vol-email-text').textContent=minor?'Parent / guardian contact email':'Contact email';}
 if($('vol-age')){$('vol-age').addEventListener('change',updateGuardian);updateGuardian();}
-for(const form of document.querySelectorAll('[data-form]')){form.addEventListener('submit',e=>{
- e.preventDefault();const feedback=form.querySelector('.form-feedback');if(!form.reportValidity())return;const data=dataFor(form);let prefix='',subject='',body='';
- try{
-  if(form.dataset.form==='volunteer'){
-   data.guardian_consent=!!form.elements.guardian_consent.checked;
-   prefix='volunteering';subject='Volunteer application – '+data.applicant;body=volunteerMessage(data);
-  }else if(form.dataset.form==='partnership'){
-   prefix=data.enquiry_type==='sponsorship'?'sponsorships':'partnerships';subject=(data.enquiry_type==='sponsorship'?'Sponsorship':'Partnership')+' enquiry – '+data.organisation;
-   if(data.website&&(!/^https:\/\//i.test(data.website)||!safeURL(data.website)))throw Error('Please enter an official HTTPS website link, or leave it blank.');
-   body=['Dear Foundation team,','','I would like to discuss a '+data.enquiry_type+'.','Organisation type: '+data.organisation_type,'Name: '+data.organisation,'Contact person: '+data.contact,'Email: '+data.email,'Website: '+(data.website||'Not provided'),'','Proposal:',data.proposal].join('\n');
-  }else if(form.dataset.form==='donation'){
-   prefix='donations';subject='Contribution enquiry – '+data.name;
-   body=['Dear Office of the Treasurer,','','I would like to arrange a contribution to the Foundation.','Name / organisation: '+data.name,'Contact email: '+data.email,'Contribution type: '+data.type,'Details: '+data.details,'','I am '+(data.recognition?'open':'not opting in')+' to being contacted about public recognition. No automatic publication is authorised.','Please advise on arrangements for an in-person contribution.'].join('\n');
-  }else return;
-  feedback.textContent='Your email draft is ready. Send it from your email application to complete the request. Nothing has been submitted automatically.';location.href=mail(prefix,subject,body);
- }catch(error){feedback.textContent=error.message;}
-});form.querySelector('[type=submit]').disabled=false;}
 async function published(kind){
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),9000);try{
   let rows=[];for(let offset=0;;offset+=100){const u=new URL(api+'/rest/v1/tnf_published_content');for(const [k,v] of Object.entries({select:'kind,slug,title,summary,body,published_at',language:'eq.en',kind:'eq.'+kind,order:'published_at.desc,slug.asc',limit:'100',offset:String(offset)}))u.searchParams.set(k,v);const r=await fetch(u,{headers:{apikey:key,Accept:'application/json'},credentials:'omit',cache:'no-store',signal:ctrl.signal});if(!r.ok)throw Error('HTTP '+r.status);const batch=await r.json();if(!Array.isArray(batch))throw Error('Invalid response');rows.push(...batch);if(batch.length<100)break;}return rows;
@@ -53,7 +36,7 @@ if($('career-list')){
   for(const s of r.sections){if(!s||typeof s!=='object')continue;if(str(s.heading))detail.append(el('h4',str(s.heading)));if(str(s.text)&&str(s.text)!==r.summary)detail.append(el('p',str(s.text)));if(Array.isArray(s.items)){const ul=el('ul');for(const item of s.items){const text=str(typeof item==='string'?item:obj(item).title);if(text)ul.append(el('li',text));}if(ul.childElementCount)detail.append(ul);}const a=safeAnchor(str(s.link_label)||'Learn more',s.link);if(a)detail.append(a);}
   if(detail.childElementCount>1)copy.append(detail);
   side.append(el('span',r.deadline===null?'No fixed deadline':'Closes '+dateFmt(r.deadline)));
-  const apply=safeAnchor('Apply through approved form',r.apply,'involved-primary');
+  const apply=safeAnchor('Apply to the Foundation','/apply/?kind=opportunity&slug='+encodeURIComponent(r.slug),'involved-primary');
   if(apply)side.append(apply);else{const a=el('a','Enquire about this role','involved-primary');a.href=mail('careers','Recruitment enquiry – '+r.title,'Dear Talent Acquisition team,\n\nI would like information about applying for the role of '+r.title+'.\n\nKind regards');side.append(a);}
   article.append(copy,side);return article;
  }

@@ -32,7 +32,7 @@ if(container){
  function actionLink(r){
   if(r.kind==='event'){
    const closed=eventState(r)==='past'||(r.registrationDeadline!==null&&Date.now()>r.registrationDeadline);
-   return !closed&&r.registration?anchor('Registration information',r.registration,'complete-button'):null;
+   return !closed?anchor('Register / view application','/apply/?kind=event&slug='+encodeURIComponent(r.slug),'complete-button'):null;
   }
   if(r.kind!=='article')return anchor('View document',r.document,'complete-button');
   return null;
@@ -54,7 +54,7 @@ if(container){
    if(Array.isArray(s.items)){const ul=el('ul');for(const item of s.items){const v=typeof item==='string'?item:str(obj(item).title);if(v){const li=el('li',v);const a=typeof item==='object'?anchor('Open resource',item.link||item.url):null;if(a){li.append(document.createTextNode(' '),a);}ul.append(li);}}if(ul.childElementCount)detailBody.append(ul);}
    const a=anchor(str(s.link_label)||'Learn more',s.link);if(a)detailBody.append(a);
   }
-  const action=actionLink(r);if(action)detailBody.append(action);
+  const action=actionLink(r);if(action)detailBody.append(action);if(r.kind==='event'&&r.registration){const external=anchor('Official event information',r.registration);if(external)detailBody.append(document.createTextNode(' '),external);}
   const u=canonical(r),encoded=encodeURIComponent(u),title=encodeURIComponent(r.title);
   for(const [name,url] of [['Facebook','https://www.facebook.com/sharer/sharer.php?u='+encoded],['WhatsApp','https://wa.me/?text='+title+'%20'+encoded],['LinkedIn','https://www.linkedin.com/sharing/share-offsite/?url='+encoded]]){const a=anchor(name,url);if(a)share.append(a);}
   const email=el('a','Email');email.href='mailto:?subject='+title+'&body='+encoded;share.append(email);
@@ -98,5 +98,3 @@ if(container){
 const faq=$('#faq-search');
 if(faq){faq.addEventListener('input',()=>{const q=faq.value.trim().toLowerCase();let count=0;for(const g of document.querySelectorAll('[data-faq-group]')){let n=0;for(const f of g.querySelectorAll('details')){const match=f.textContent.toLowerCase().includes(q);f.hidden=!match;if(match){n++;count++;}}g.hidden=!n;}$('#faq-status').textContent=q?count+' matching '+(count===1?'question':'questions'):'';});}
 const ds=$('#directory-search');if(ds){ds.addEventListener('input',()=>{const q=ds.value.trim().toLowerCase().replace(/\s+/g,' ');let count=0;for(const g of document.querySelectorAll('[data-directory-group]')){let n=0;for(const person of g.querySelectorAll('[data-directory-entry]')){const s=person.textContent.toLowerCase().replace(/\s+/g,' ');const match=s.includes(q)||s.replace(/\s+/g,'').includes(q.replace(/\s+/g,''));person.hidden=!match;if(match){n++;count++;}}g.hidden=!n;}$('#directory-status').textContent=q?count+' matching '+(count===1?'contact':'contacts'):'';});}
-const form=$('#contact-form');
-if(form){const allowed=new Set([...form.elements.recipient.options].map(o=>o.value));form.addEventListener('submit',ev=>{ev.preventDefault();if(!form.reportValidity())return;const v=Object.fromEntries(new FormData(form));if(!allowed.has(v.recipient))return;const subject=text(v.subject);const body=['Dear Foundation team,','','Name: '+text(v.name),'Email: '+text(v.email),...(str(v.phone)?['Phone: '+text(v.phone)]:[]),...(str(v.organisation)?['Organisation: '+text(v.organisation)]:[]),'','Message:',str(v.message)].join('\n');$('#contact-feedback').textContent='Your email draft is ready. Send it from your email application to complete your enquiry. Nothing has been submitted automatically.';location.href='mailto:'+v.recipient+'@'+DOMAIN+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);});form.querySelector('[type=submit]').disabled=false;}
