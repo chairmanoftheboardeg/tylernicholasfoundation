@@ -1,0 +1,43 @@
+.opportunity-intro .intro-text p{margin:0}.opportunity-intro h2{max-width:520px}
+.opportunity-controls{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,34px);display:grid;gap:20px}
+.opportunity-controls label,.opp-submit-form label{display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:var(--ink);min-width:0}
+.opp-search{display:flex;align-items:center;gap:10px;border:1px solid #cfdacc;border-radius:12px;padding:0 14px;background:#fff}
+.opp-search svg{width:22px;height:22px;color:var(--green);flex:none}
+.opp-search input{min-width:0;flex:1;border:0!important;padding-inline:0!important}
+.opportunity-controls input,.opportunity-controls select,.opp-submit-form input,.opp-submit-form select,.opp-submit-form textarea{font:inherit;font-weight:500;font-size:14px;width:100%;min-width:0;padding:12px 13px;background:#fff;border:1px solid #cfdacc;border-radius:9px;color:var(--ink)}
+.opportunity-controls input:focus,.opportunity-controls select:focus,.opp-submit-form input:focus,.opp-submit-form select:focus,.opp-submit-form textarea:focus{outline:2px solid var(--lime);outline-offset:1px}
+.opp-filter-grid{display:grid;grid-template-columns:1.35fr .65fr 1fr 1fr 1fr;gap:12px;align-items:end}
+.opp-control-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.opp-control-bottom .opp-sort{flex-direction:row;align-items:center}.opp-sort select{width:auto}
+.opp-text-button{border:0;background:transparent;color:var(--green);font-weight:700;font-size:13px;padding:10px 0;text-decoration:underline;text-underline-offset:4px}
+.opp-status{font-size:14px;color:var(--muted);margin-top:30px;line-height:1.7}
+.opp-group{margin-top:42px}.opp-group>h3{margin:0 0 14px;font-size:clamp(24px,2.6vw,34px)}
+.opp-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,210px);gap:28px;border-bottom:1px solid #d6e1d0;padding:26px 0;align-items:center}
+.opp-entry:first-child{border-top:1px solid #d6e1d0}
+.opp-entry h4{font-size:clamp(20px,2vw,28px);line-height:1.22;letter-spacing:-.035em;margin:8px 0 10px;color:var(--ink);overflow-wrap:anywhere}
+.opp-category{font-size:12px;font-weight:750;color:var(--green)}
+.opp-org{font-weight:650;color:#354b32;font-size:14px;margin-bottom:8px}
+.opp-entry p{font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.opp-meta{display:flex;gap:8px 16px;flex-wrap:wrap;margin-top:15px;font-size:13px;color:#435943;font-weight:600}
+.opp-entry-side{text-align:right;display:flex;align-items:flex-end;flex-direction:column;gap:10px}
+.opp-deadline{font-size:14px;font-weight:700;color:var(--green)}
+.opp-deadline small{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-top:3px}
+.opp-primary{border:0;display:inline-flex;align-items:center;justify-content:center;text-align:center;border-radius:999px;background:#416d25;color:#fff;padding:12px 20px;font:inherit;font-weight:700;font-size:13px;min-height:44px;cursor:pointer;transition:background .2s}
+.opp-primary:hover{background:#254b16;color:#fff}
+.submit-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,6vw,84px);align-items:start}
+.submit-intro{margin-top:20px}.submit-note,.newsletter-note{font-size:14px;color:var(--muted);margin-top:14px}
+.opp-submit-form{min-width:0;display:grid;gap:18px}.opp-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.opp-form-wide{grid-column:1/-1}.opp-submit-form .opp-primary{justify-self:start}
+.opp-submit-form textarea{resize:vertical}.opp-submit-form #submit-status{font-size:13px}
+.update-panel{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:36px;align-items:center}.update-panel h2{margin-bottom:16px}
+.opp-social{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.opp-social a,.opp-share a,.opp-share button,.opp-secondary{border:1px solid #cbdcc5;background:#fff;color:var(--green);border-radius:999px;padding:10px 15px;font:inherit;font-weight:650;font-size:13px;min-height:42px;cursor:pointer}.opp-social a:hover,.opp-share a:hover,.opp-share button:hover,.opp-secondary:hover{background:#e5f0dd}
+.opp-dialog{max-width:min(820px,calc(100vw - 24px));width:100%;max-height:90vh;max-height:90dvh;overflow:auto;padding:clamp(20px,4vw,44px);border:0;border-radius:20px;color:var(--ink);background:#fff;box-shadow:0 20px 80px #14271944}
+.opp-dialog::backdrop{background:#102b20a8}
+.opp-dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:24px}
+.opp-dialog-header h2{font-size:clamp(25px,4vw,42px);overflow-wrap:anywhere}.opp-close{width:42px;height:42px;border:1px solid var(--line);background:var(--soft);color:var(--green);border-radius:50%;font-size:26px;line-height:1;flex:none}
+.opp-dialog p{white-space:pre-line;overflow-wrap:anywhere;line-height:1.75}.opp-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin:18px 0 26px}.opp-detail-grid div{padding:13px 0;border-bottom:1px solid var(--line);min-width:0}.opp-detail-grid dt{font-size:12px;color:var(--muted);font-weight:700}.opp-detail-grid dd{font-size:14px;margin:3px 0 0;overflow-wrap:anywhere;color:var(--ink)}
+.opp-dialog h3{font-size:21px;margin:22px 0 10px}.opp-dialog-actions,.opp-share{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px;align-items:center}.opp-share button,.opp-share a{display:inline-flex;align-items:center}.opp-share-status{font-size:13px;margin-top:9px}
+@media(max-width:900px){.opp-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.opp-filter-grid{grid-template-columns:1fr 1fr}.opp-filter-grid label:first-child{grid-column:1/-1}.opp-entry{grid-template-columns:1fr;gap:16px}.opp-entry-side{align-items:flex-start;text-align:left;flex-direction:row;justify-content:space-between;flex-wrap:wrap}.submit-grid,.update-panel,.opp-form-grid{grid-template-columns:1fr}.opp-form-wide{grid-column:auto}.opp-detail-grid{grid-template-columns:1fr}.opp-control-bottom .opp-sort{flex-direction:column;align-items:flex-start}.opp-sort select{max-width:100%}.opp-dialog{padding:20px}}
+@media(prefers-reduced-motion:reduce){.opp-primary{transition:none}}
+
+.opp-filter-tip{font-size:12px;line-height:1.55;color:var(--muted);margin:0}
