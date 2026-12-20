@@ -1,48 +1,51 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#cfd8af"><title>Management Login | Tyler Nicholas Foundation</title><link rel="icon" href="assets/mark.png"><link rel="stylesheet" href="portal.css?v=2.3"><script defer src="bootstrap.js?v=2.4-launch-1"></script></head><body>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#416d25"><title>Management Login | Tyler Nicholas Foundation</title><link rel="icon" href="assets/mark.png"><link rel="stylesheet" href="portal.css?v=3.0"><script defer src="bootstrap.js?v=3.0"></script></head><body>
 <main id="auth" class="login-screen">
+  <header class="login-header"><a href="/" class="login-brand"><img src="assets/mark.png" alt=""><span>Tyler Nicholas Foundation</span></a><a class="website-link" href="/">Public website <span aria-hidden="true">↗</span></a></header>
   <div class="login-float">
+    <aside class="login-visual"><div class="login-visual-copy"><p class="login-kicker">Tyler Nicholas Foundation</p><h2>Empowering young people.<br>Creating opportunities.<br><span>Building Seychelles.</span></h2><p>One place to manage the work of the Foundation.</p></div><img src="../assets/tnf-home/foundation-group.webp" alt="Members of the Tyler Nicholas Foundation" loading="eager" class="login-photo"></aside>
     <section class="login-box" aria-label="Management login">
-      <h1>MANAGEMENT LOGIN</h1>
+      <div class="login-intro"><img class="login-mark" src="assets/mark.png" alt=""><p class="eyebrow">Staff and Board access</p><h1>Management portal</h1><p>Sign in using your authorised Foundation account.</p></div>
 
       <section id="login-panel" class="auth-panel-current">
         <form id="login-form" class="login-form-static">
-          <label class="line-field"><span>Email</span><input id="email" type="email" autocomplete="username" placeholder="" required></label>
-          <label class="line-field"><span>Password</span><input id="password" type="password" autocomplete="current-password" placeholder="" required></label>
-          <button id="login-button" type="submit" disabled class="ghost-action">LOGIN</button>
+          <label class="line-field"><span>Email</span><input id="email" type="email" autocomplete="username" placeholder="you@organisation.com" required></label>
+          <label class="line-field"><span>Password</span><span class="password-field"><input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" id="show-password" class="password-toggle" aria-label="Show password" aria-pressed="false">Show</button></span></label>
+          <button id="login-button" type="submit" disabled class="ghost-action">Sign in</button>
+          <p class="connection-status" id="connection-status" role="status">Connecting securely…</p>
         </form>
         <button id="forgot-password-button" type="button" class="forgot-link">Forgot password?</button>
       </section>
 
       <section id="mfa-panel" hidden>
-        <div class="mfa-title">TWO-FACTOR AUTHENTICATION</div>
+        <div class="mfa-title">Two-factor authentication</div>
         <p class="mfa-copy">Enter the current code from your authenticator application.</p>
         <form id="mfa-form" class="login-form-static">
           <label class="line-field"><span>Authenticator</span><select id="factor-select"></select></label>
           <label class="line-field"><span>Verification Code</span><input id="mfa-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
-          <button type="submit" class="ghost-action">VERIFY LOGIN</button>
+          <button type="submit" class="ghost-action">Verify and sign in</button>
         </form>
         <button id="mfa-back-button" type="button" class="forgot-link">Back to login</button>
       </section>
 
       <section id="mfa-setup-panel" hidden>
-        <div class="mfa-title">SET UP AUTHENTICATOR</div>
+        <div class="mfa-title">Set up authenticator</div>
         <p class="mfa-copy">Set up your authenticator to access the Management Portal.</p>
-        <button id="enroll-button" type="button" class="ghost-action">START SETUP</button>
+        <button id="enroll-button" type="button" class="ghost-action">Start setup</button>
         <div id="setup-details" hidden>
           <img id="mfa-qr" class="qr" alt="Authenticator QR code" hidden>
           <div id="setup-secret" class="secret"></div>
           <form id="enroll-form" class="login-form-static compact-form">
             <label class="line-field"><span>Authenticator Code</span><input id="enroll-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
-            <button type="submit" class="ghost-action">VERIFY & CONTINUE</button>
+            <button type="submit" class="ghost-action">Verify and continue</button>
           </form>
         </div>
         <button id="auth-signout" type="button" class="forgot-link" hidden>Sign out</button>
       </section>
 
-      <p id="auth-error" class="error" role="alert" hidden></p>
+      <p id="auth-error" class="error" role="alert" hidden></p><div class="login-security"><span class="security-dot" aria-hidden="true"></span> Two-factor authentication required</div>
     </section>
   </div>
   <footer class="login-footer">© <span id="login-year">2026</span> Tyler Nicholas Foundation</footer>
 </main>
-<div id="app" hidden><header class="mast"><div class="mast-inner"><a href="#overview" class="brand"><img src="assets/mark.png" alt="TNF"><div><strong>Tyler Nicholas Foundation</strong><small>MANAGEMENT PORTAL</small></div></a><div class="toolbar"><button id="search" class="icon-btn" title="Search portal" aria-label="Search portal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.7" cy="10.7" r="6.7"/><path d="m16 16 4.2 4.2"/></svg></button><button id="theme" class="icon-btn" aria-label="Toggle appearance"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.2 15.3A8.7 8.7 0 0 1 8.7 3.8 8.8 8.8 0 1 0 20.2 15.3Z"/></svg></button><button id="alerts" class="icon-btn" aria-label="Notifications"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="unread" hidden></span></button><button id="profile" class="profile-button" aria-label="Account settings"><span id="avatar" class="avatar">TN</span><span id="profile-name"></span></button></div></div><nav id="nav" aria-label="Main navigation"></nav></header><main id="workspace" class="workspace" tabindex="-1"></main><footer class="app-footer"><span>© Tyler Nicholas Foundation</span><span>Management only · Secure session</span><a href="/" target="_blank" rel="noopener">Public website ↗</a></footer></div>
+<div id="app" hidden><header class="mast"><div class="mast-inner"><a href="#overview" class="brand"><img src="assets/mark.png" alt="TNF"><div><strong>Tyler Nicholas Foundation</strong><small>Management portal</small></div></a><div class="toolbar"><button id="search" class="icon-btn toolbar-search" title="Search portal" aria-label="Search portal"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.7" cy="10.7" r="6.7"/><path d="m16 16 4.2 4.2"/></svg><span class="search-label">Search portal</span></button><button id="theme" class="icon-btn" aria-label="Toggle appearance"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20.2 15.3A8.7 8.7 0 0 1 8.7 3.8 8.8 8.8 0 1 0 20.2 15.3Z"/></svg></button><button id="alerts" class="icon-btn" aria-label="Notifications"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="unread" hidden></span></button><button id="profile" class="profile-button" aria-label="Account settings"><span id="avatar" class="avatar">TN</span><span id="profile-name"></span></button></div><button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="nav" aria-label="Toggle navigation"><span></span><span></span><span></span></button></div><div class="nav-shell"><nav id="nav" aria-label="Main navigation"></nav></div></header><main id="workspace" class="workspace" tabindex="-1"></main><footer class="app-footer"><span>© Tyler Nicholas Foundation</span><span>Management portal · Authorised access</span><a href="/" target="_blank" rel="noopener">Public website ↗</a></footer></div>
 <dialog id="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button id="dialog-close" class="icon-btn" aria-label="Close">×</button></div><div id="dialog-content"></div></dialog><div id="toast" role="status" aria-live="polite" hidden></div></body></html>
