@@ -1,6 +1,6 @@
 // Public settings only: no secret keys, service role keys or email API keys.
 export const LAUNCH_CONFIG=Object.freeze({
- endpoint:'', // After deploying, set to https://YOUR-WORKER.workers.dev/api/public
- turnstileSiteKey:'',
+ endpoint:'tnf-foundation-api.tylernicholas-civic.workers.dev', // After deploying, set to https://YOUR-WORKER.workers.dev/api/public
+ turnstileSiteKey:'0x4AAAAAAG39P7qPOkZhmUzE',
  analyticsEnabled:false
 });
