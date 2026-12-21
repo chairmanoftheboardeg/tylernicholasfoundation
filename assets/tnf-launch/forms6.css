@@ -1,0 +1,37 @@
+/* TNF · forms and receipts */
+main .tnf6,main .receipt6{--leaf:#416d25;--ink:#173724;--pale:#f3f7ee;--line6:#dbe5d6;box-sizing:border-box;min-width:0;width:100%;max-width:820px;margin-inline:auto;background:white;text-align:left;color:var(--ink);padding:clamp(20px,3.5vw,42px);border:1px solid var(--line6);border-radius:24px;box-shadow:0 12px 42px #193d1f09;scroll-margin-top:120px;line-height:1.6;overflow-wrap:anywhere}
+main .tnf6{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+main .tnf6 [hidden],main .tnf6[hidden],main .receipt6 [hidden],main .tnf6 p:empty{display:none!important}
+main .tnf6 *,main .receipt6 *{box-sizing:border-box;min-width:0}
+main .tnf6 .mast6,main .receipt6 .mast6{color:var(--leaf);display:flex;align-items:center;gap:11px;text-transform:uppercase;letter-spacing:.13em;font-size:11px;font-weight:800;margin:0;padding:0 0 17px;border-bottom:1px solid var(--line6)}
+.mast6:before{content:"";width:26px;height:3px;border-radius:4px;background:#83ba40}
+main .tnf6 :is(.involved-fields,.form-columns,.opp-form-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,214px),1fr));gap:18px}
+main .tnf6 :is(.field-wide,.wide,.full,.full-width,.opp-wide,.launch-security,fieldset,label:has(textarea),label:has([type=checkbox])){grid-column:1/-1}
+main .tnf6 label{font-size:14px;font-weight:650;color:#26422e;text-align:left;display:block;margin:0;line-height:1.55}
+main .tnf6 :is(input:not([type=checkbox],[type=radio],[type=hidden]),textarea,select){width:100%;max-width:100%;min-height:49px;display:block;box-sizing:border-box;border:1px solid #cbd9c7;border-radius:12px;background:#f9fbf7;color:var(--ink);font:inherit;font-size:16px;font-weight:450;line-height:1.45;padding:12px 14px;margin:8px 0 0;transition:border-color .16s}
+main .tnf6 textarea{resize:vertical;min-height:130px}
+main .tnf6 :is(input,textarea,select,button):focus-visible,main .receipt6 button:focus-visible{outline:3px solid #8bc53f60;outline-offset:2px;border-color:var(--leaf)}
+main .tnf6 fieldset{display:grid;gap:16px;border:0;padding:20px 0 0;margin:0;border-top:1px solid var(--line6)}
+main .tnf6 legend{font-weight:750;font-size:18px;padding:0 10px 0 0;color:var(--leaf)}
+main .tnf6 label:has(input:is([type=checkbox],[type=radio])){display:flex!important;gap:12px;align-items:flex-start;font-size:14px;font-weight:500}
+main .tnf6 input:is([type=checkbox],[type=radio]){width:19px!important;height:19px!important;margin:2px 0 0;flex:none;accent-color:var(--leaf)}
+main .tnf6 .launch-security{max-width:100%;overflow:auto}
+main .tnf6 button,main .receipt6 button,main .receipt6 a{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:30px;background:var(--leaf);color:white;border:0;min-height:46px;width:fit-content;max-width:100%;font:inherit;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;white-space:normal}
+main .tnf6 button:disabled{opacity:.58;cursor:wait}
+main .tnf6 button[type=submit]{width:100%}
+main .tnf6 button[type=button],main .receipt6 :is(.secondary6,a){background:var(--pale);color:var(--leaf)}
+main .tnf6 .launch-info{font-size:14px;line-height:1.65;margin:0;color:#405b47}
+main .tnf6 .err6{color:#86351d;background:#fff3ec;border-radius:12px;padding:15px;scroll-margin:140px}
+main :is(.tnf6,.receipt6) h2,main #dynamic-title{color:var(--ink,#173724);font-size:clamp(24px,3vw,34px);letter-spacing:-.035em;line-height:1.2;margin:0;text-align:left}
+main #dynamic-title,main #dynamic-status{max-width:820px;margin:0 auto 20px}
+main .receipt6{outline:none;border-top:5px solid var(--leaf);display:grid;gap:18px;align-content:start}
+main .receipt6 p{font-size:15px;line-height:1.75;color:#405746;margin:0;white-space:pre-line}
+main .receipt6 .done6{height:48px;width:48px;display:grid;place-items:center;background:var(--pale);color:var(--leaf);font-size:26px;border-radius:50%;font-weight:700}
+main .receipt6 h3{font-size:16px;line-height:1.5;color:var(--leaf);text-transform:capitalize;margin:0}
+main .receipt6 .code6{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:10px;border:1px solid var(--line6);border-radius:15px;padding:16px;background:#fafcf8}
+main .receipt6 code{order:3;flex-basis:100%;font:500 15px/1.6 monospace;white-space:normal;overflow-wrap:anywhere;user-select:all}
+main .receipt6 .code6 button{padding:8px 16px;min-height:38px}
+main .receipt6 .step5{border-left:3px solid #8bc53f;padding-left:13px}
+main .receipt6 .tnf6{padding:0;border:0;box-shadow:none}
+main .receipt6 .tnf6 .mast6{display:none}
+@media(max-width:560px){main .tnf6,main .receipt6{padding:18px 15px;border-radius:17px}main .tnf6 :is(.involved-fields,.form-columns,.opp-form-grid){grid-template-columns:minmax(0,1fr)}main .receipt6>button,main .receipt6>a{width:100%}main .tnf6>*{max-width:100%}}
