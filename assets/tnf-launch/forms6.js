@@ -1,4 +1,4 @@
-import {LAUNCH_CONFIG as C} from './config.js?v=2';
+import {LAUNCH_CONFIG as C} from './config.js?v=9';
 const $=s=>document.querySelector(s),E=(t,x='',cl='')=>{const n=document.createElement(t);if(x)n.textContent=x;if(cl)n.className=cl;return n;};
 const code=()=>crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','');
 const route=location.pathname.replace(/index\.html$/,'');
@@ -113,6 +113,15 @@ function wire(form,submitFn,{addConsent=true,receipt=false}={}){
 }
 for(const [sel,kind] of [['#volunteer-form','volunteer'],['#partnership-form','partnership'],['#donation-form','donation'],['#contact-form','contact'],['#opp-submit-form','opportunity'],['#safeguarding-request','safeguarding']]){
  const f=$(sel);if(f)wire(f,(answers,challenge,consent,{requestId,requestCode})=>call({action:'submit',kind,answers,challenge,consent,request_id:requestId,receipt_code:requestCode}),{receipt:true});
+}
+const appointment9=$('#appointment-form');
+if(appointment9){
+ const dt=appointment9.elements.when,local=t=>new Date(t+14400000).toISOString().slice(0,16);
+ dt.min=local(Date.now()+60000);dt.max=local(Date.now()+180*86400000);
+ wire(appointment9,async(v,challenge,ok,{requestId})=>{
+ const r=await call({...v,action:'book9',challenge,request_id:requestId});
+ return {message:'Keep this reference '+r.ref+'. The Chairman will review your request. Please wait for email confirmation before attending.'}
+ },{addConsent:false})
 }
 const newsletter=$('#newsletter-form');if(newsletter)wire(newsletter,async(v,challenge)=>{await call({action:'subscribe',email:v.email,language:v.language,consent:v.newsletter_consent===true,challenge});return {message:'If this address can be subscribed, a confirmation email will be queued. Check your inbox; subscription is not active until confirmed.'};},{addConsent:false});
 const tokenParams=new URLSearchParams(location.hash.slice(1)),tokenForm=$('#newsletter-action');

@@ -1,4 +1,4 @@
-import {LAUNCH_CONFIG as C} from './config.js?v=2';
+import {LAUNCH_CONFIG as C} from './config.js?v=9';
 const $=s=>document.querySelector(s),E=(t,x='',cl='')=>{const n=document.createElement(t);if(x)n.textContent=x;if(cl)n.className=cl;return n;};
 const code=()=>crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-','');
 const route=location.pathname.replace(/index\.html$/,'');
