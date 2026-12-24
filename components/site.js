@@ -55,3 +55,23 @@
   }
   document.querySelectorAll('[data-tnf-component]').forEach(load);
 })();
+
+;(()=>{
+ const main=document.querySelector('main');
+ if(!main||location.pathname.startsWith('/management')||document.getElementById('tnf-season'))return;
+ const now=Date.now();
+ if(now<Date.parse('2026-12-24T00:00:00+04:00')||now>=Date.parse('2026-12-27T00:00:00+04:00'))return;
+ const band=document.createElement('div');band.id='tnf-season';
+ band.innerHTML=`<style>
+ #tnf-season{background:#f3f7ee;color:#274924;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,40px);padding:26px 5%;text-align:center;font-size:14px;line-height:1.6;border-top:1px solid #e2ebdb}
+ #tnf-season svg{flex:0 0 auto;width:clamp(44px,10vw,108px)}#tnf-season svg:last-child{transform:scaleX(-1)}
+ #tnf-season strong{display:block;font-size:clamp(17px,2vw,23px);letter-spacing:-.035em}
+ .hero .tnf-wish{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:inherit;margin-bottom:14px}
+ .tnf-wish svg{width:34px;height:26px}
+ </style>`;
+ const branch=`<svg aria-hidden="true" fill="none" viewBox="0 0 110 70"><g stroke="#477139" stroke-width="1.7" stroke-linecap="round"><path d="M7 44Q54 20 86 38M25 36 8 31M25 36 14 49M35 33 15 23M35 33 22 52M46 31 28 16M46 31 34 50M56 31 43 12M56 31 48 45M66 32 57 15M66 32 60 46M76 35 72 21M76 35 72 48"/></g><g fill="#af8131"><circle cx="85" cy="40" r="4"/><circle cx="79" cy="48" r="3"/><path d="M95 8Q95 22 106 22Q95 22 95 36Q95 22 84 22Q95 22 95 8M47 48Q47 57 55 57Q47 57 47 66Q47 57 39 57Q47 57 47 48"/></g></svg>`;
+ band.insertAdjacentHTML('beforeend',branch+'<div><strong>Merry Christmas</strong>Warm wishes from the Tyler Nicholas Foundation.</div>'+branch);
+ main.after(band);
+ const hero=main.querySelector('.hero-content');
+ if(hero)hero.insertAdjacentHTML('afterbegin','<div class="tnf-wish"><svg aria-hidden="true" viewBox="0 0 34 26" fill="#edd496"><path d="M12 0Q12 13 24 13Q12 13 12 26Q12 13 0 13Q12 13 12 0M28 0Q28 6 34 6Q28 6 28 12Q28 6 22 6"/></svg>Merry Christmas, Seychelles</div>');
+})();
