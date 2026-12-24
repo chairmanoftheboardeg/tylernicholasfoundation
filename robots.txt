@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tyler-nicholas-foundation.online/sitemap.xml

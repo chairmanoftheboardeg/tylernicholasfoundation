@@ -7,7 +7,7 @@
    addEventListener('hashchange',activeAbout);activeAbout();
  }
  const loader=document.getElementById('loader');
- if(loader){setTimeout(()=>{loader.classList.add('done');setTimeout(()=>loader.remove(),450)},5000);}
+ if(loader){setTimeout(()=>{loader.classList.add('done');setTimeout(()=>loader.remove(),450)},160);}
  const top=document.getElementById('back-top'),progress=document.getElementById('scroll-progress');
  function update(){const y=window.scrollY,max=document.documentElement.scrollHeight-innerHeight;top.hidden=y<650;progress.style.width=(max>0?Math.min(100,Math.max(0,y/max*100)):0)+'%';}
  addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();

@@ -117,3 +117,28 @@ fetch(endpoint,{headers:{apikey:'sb_publishable_Urm-4JzpUyIOPCZUDeigFQ_jPyBj9mt'
  settings=Object.fromEntries(Object.entries(initial).map(([k,v])=>[k,typeof config[k]==='string'?config[k]:v]));render()
 }).catch(()=>{});
 })();
+
+;(()=>{
+ const root=document.documentElement,key='tnf.access.v1',options=[['large','Larger text'],['contrast','Stronger contrast'],['still','Reduce motion']];
+ const style=document.createElement('style');
+ style.textContent=`
+ .reading12{width:min(92%,1100px);margin:24px auto;color:#28471c;font:600 15px/1.6 "Plus Jakarta Sans",sans-serif}
+ .reading12 summary{cursor:pointer;width:fit-content;padding:10px 0}
+ .reading12 label{display:inline-flex;gap:8px;align-items:center;margin:8px 24px 8px 0}
+ .reading12 input{accent-color:#416d25;width:19px;height:19px}
+ html.large12 main :is(p,li,button,label,input,select,textarea,blockquote){font-size:max(19px,1.18rem)!important;line-height:1.65!important;overflow-wrap:anywhere}
+ html.contrast12 main :is(p,li,h1,h2,h3,h4,label,blockquote){background-color:white!important;color:#111!important;opacity:1!important}
+ html.contrast12 main a:not(:has(img)){color:#183e08!important;background-color:white!important;text-decoration:underline!important}
+ html.still12,html.still12 *{scroll-behavior:auto!important;animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+ html.still12 .loader{display:none!important}
+ `;document.head.append(style);
+ const slot=document.querySelector('[data-tnf-component="footer"]');if(!slot)return;
+ const panel=document.createElement('details');panel.className='reading12';panel.innerHTML='<summary>Reading preferences</summary>';slot.before(panel);
+ let prefs={};try{prefs=JSON.parse(localStorage.getItem(key))||{}}catch{}
+ for(const [id,title] of options){
+  const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=prefs[id]===true;
+  const apply=()=>root.classList.toggle(id+'12',input.checked);apply();
+  input.onchange=()=>{apply();prefs[id]=input.checked;try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}};
+  label.append(input,title);panel.append(label)
+ }
+})();

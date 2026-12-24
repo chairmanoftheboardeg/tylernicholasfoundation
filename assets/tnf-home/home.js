@@ -21,7 +21,7 @@
   // The intro is independent of network and cannot block the website indefinitely.
   const loader=$('loader');
   const finishLoader=()=>{loader.classList.add('done');setTimeout(()=>loader.remove(),450);};
-  setTimeout(finishLoader,5000);
+  setTimeout(finishLoader,160);
   const clock=$('seychelles-clock');
   const dateFormat=new Intl.DateTimeFormat('en-GB',{timeZone:'Indian/Mahe',weekday:'long',day:'2-digit',month:'long',year:'numeric'});
   const timeFormat=new Intl.DateTimeFormat('en-GB',{timeZone:'Indian/Mahe',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});

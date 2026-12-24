@@ -95,6 +95,7 @@ function detail(r,rows){
  const controls=el('div','','share-tools10'),status=el('p'),channels=el('div','','channels10');status.setAttribute('role','status');
  const caption=[r.title,kind==='event'?dateRange(r):'',url].filter(Boolean).join('\n');
  const action=(title,fn)=>{const b=el('button',title);b.type='button';b.onclick=fn;controls.append(b);return b};
+ import('./reading.js').then(({bookmark})=>{bookmark(action,status,{title:r.title,url:dest(r)});channels.append(anchor('My TNF','/my-tnf/'))}).catch(()=>{})
  const copy=async value=>{try{await navigator.clipboard.writeText(value);status.textContent='Copied to clipboard.'}catch{const field=el('textarea');field.readOnly=true;field.value=value;status.replaceChildren(field);field.select()}};
  if(navigator.share)action('Share ↗',async()=>{try{await navigator.share({title:r.title,text:r.title,url})}catch(e){if(e.name!=='AbortError')await copy(url)}});
  action('Copy link',()=>copy(url));action('Copy caption',()=>copy(caption));
