@@ -56,22 +56,64 @@
   document.querySelectorAll('[data-tnf-component]').forEach(load);
 })();
 
+;(()=>{const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/tnf-season.css?v=10';document.head.append(css)})();
 ;(()=>{
- const main=document.querySelector('main');
- if(!main||location.pathname.startsWith('/management')||document.getElementById('tnf-season'))return;
- const now=Date.now();
- if(now<Date.parse('2026-12-24T00:00:00+04:00')||now>=Date.parse('2026-12-27T00:00:00+04:00'))return;
- const band=document.createElement('div');band.id='tnf-season';
- band.innerHTML=`<style>
- #tnf-season{background:#f3f7ee;color:#274924;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,40px);padding:26px 5%;text-align:center;font-size:14px;line-height:1.6;border-top:1px solid #e2ebdb}
- #tnf-season svg{flex:0 0 auto;width:clamp(44px,10vw,108px)}#tnf-season svg:last-child{transform:scaleX(-1)}
- #tnf-season strong{display:block;font-size:clamp(17px,2vw,23px);letter-spacing:-.035em}
- .hero .tnf-wish{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:inherit;margin-bottom:14px}
- .tnf-wish svg{width:34px;height:26px}
- </style>`;
- const branch=`<svg aria-hidden="true" fill="none" viewBox="0 0 110 70"><g stroke="#477139" stroke-width="1.7" stroke-linecap="round"><path d="M7 44Q54 20 86 38M25 36 8 31M25 36 14 49M35 33 15 23M35 33 22 52M46 31 28 16M46 31 34 50M56 31 43 12M56 31 48 45M66 32 57 15M66 32 60 46M76 35 72 21M76 35 72 48"/></g><g fill="#af8131"><circle cx="85" cy="40" r="4"/><circle cx="79" cy="48" r="3"/><path d="M95 8Q95 22 106 22Q95 22 95 36Q95 22 84 22Q95 22 95 8M47 48Q47 57 55 57Q47 57 47 66Q47 57 39 57Q47 57 47 48"/></g></svg>`;
- band.insertAdjacentHTML('beforeend',branch+'<div><strong>Merry Christmas</strong>Warm wishes from the Tyler Nicholas Foundation.</div>'+branch);
- main.after(band);
- const hero=main.querySelector('.hero-content');
- if(hero)hero.insertAdjacentHTML('afterbegin','<div class="tnf-wish"><svg aria-hidden="true" viewBox="0 0 34 26" fill="#edd496"><path d="M12 0Q12 13 24 13Q12 13 12 26Q12 13 0 13Q12 13 12 0M28 0Q28 6 34 6Q28 6 28 12Q28 6 22 6"/></svg>Merry Christmas, Seychelles</div>');
+const main=document.querySelector('main');if(!main||location.pathname.startsWith('/management'))return;
+const initial={"english": "It is a privilege to personally welcome you to the Tyler Nicholas Foundation. At the heart of our mission is one unwavering belief: every young Seychellois deserves the opportunity to dream boldly, realise their potential, and shape the future of our nation.\n\nThrough purposeful initiatives, responsible leadership, and strong partnerships, my team and I are committed to empowering the next generation and uplifting our communities. This festive season, I wish everyone across the Republic of Seychelles a joyful Christmas filled with warmth, hope, and unity. Together, let’s build a brighter, stronger, and more inclusive Seychelles.", "french": "C’est un privilège de vous souhaiter personnellement la bienvenue à la Fondation Tyler Nicholas. Au cœur de notre mission se trouve une conviction inébranlable : chaque jeune Seychellois mérite de rêver grand, de réaliser son plein potentiel et de façonner l’avenir de notre nation.\n\nGrâce à des initiatives porteuses de sens, un leadership responsable et des partenariats solides, mon équipe et moi sommes engagés à autonomiser la prochaine génération et à faire grandir nos communautés. En cette période festive, je souhaite à toute la République des Seychelles un joyeux Noël rempli de chaleur, d’espoir et d’unité. Ensemble, bâtissons des Seychelles plus lumineuses, plus fortes et plus inclusives.", "theme": "christmas", "start": "2026-12-24", "end": "2026-12-26", "greeting": "Merry Christmas, Seychelles", "signer": "Mikel Marie", "office": "Director General for Public Relations and Communications", "dedication": "As we celebrate this beautiful season of Christmas, the Tyler Nicholas Foundation extends its warmest wishes to everyone across Seychelles. Christmas is a time to reflect on the importance of love, kindness, compassion and togetherness. It reminds us that even the smallest acts of generosity can make a meaningful difference in someone’s life.\n\nTo our young people, may this season inspire you to continue dreaming boldly, supporting one another and becoming positive forces for change within your communities. Remember that you do not have to wait until tomorrow to make a difference. Every act of kindness, every helping hand and every voice raised for a good cause contributes to a brighter future.\n\nAs a youth foundation, we believe that young people are not simply the leaders of tomorrow, but valuable contributors to the world we are building today.\n\nMay this Christmas bring peace to your homes, joy to your hearts and renewed hope for the year ahead.\n\nLet us continue spreading kindness, strengthening our communities and inspiring positive change.\n\nWith warmest wishes,", "icon": "man", "portrait": "", "portrait_alt": "Tyler Nicholas, Founder and Chairman"},home=document.querySelector('#chairman .chairman-copy'),make=(t,s='',c='')=>{const n=document.createElement(t);n.textContent=s;n.className=c;return n};
+let settings=initial,lang='en',last='';
+const para=(target,s)=>target.replaceChildren(...s.split(/\n\s*\n/).map(v=>make('p',v)));
+const day=()=>new Date(Date.now()+14400000).toISOString().slice(0,10);
+function render(){
+ const d=settings,today=day(),active=['christmas','valentine','event'].includes(d.theme)&&today>=d.start&&today<=d.end,christmas=active&&d.theme==='christmas';
+ last=today;
+ document.querySelectorAll('[data-tidings]').forEach(n=>n.remove());
+ const mark=n=>{n.dataset.tidings='';return n};
+ if(home){
+ const root=home.querySelector('.prose'),h=home.querySelector('h2'),photo=document.querySelector('#chairman .portrait');
+ if(/^https:\/\//i.test(d.portrait)&&photo.src!==d.portrait){
+ const previous=photo.src,alt=photo.alt;photo.onerror=()=>{photo.onerror=null;photo.src=previous;photo.alt=alt};photo.src=d.portrait;photo.alt=d.portrait_alt
+ }
+ const buttons=mark(make('div','','languages10'));buttons.setAttribute('role','group');buttons.setAttribute('aria-label','Welcome language');
+ function welcome(){
+ const fr=lang==='fr';let message=fr?d.french:d.english;
+
+ h.lang=root.lang=lang;h.textContent=fr?'Message du fondateur et président du Conseil':'Message from the Founder & Chairman of the Board';para(root,message);
+ for(const b of buttons.children)b.setAttribute('aria-pressed',b.lang===lang?'true':'false')
+ }
+ for(const [k,v] of [['en','English'],['fr','Français']]){const b=make('button',v);b.type='button';b.lang=k;b.onclick=()=>{lang=k;welcome()};buttons.append(b)}
+ root.before(buttons);welcome()
+ }
+ if(!active)return;
+ const band=mark(make('div','','greeting10'));band.id='tnf-season';
+ const light=()=>{
+ const n=make('div','','strand10');n.setAttribute('aria-hidden','true');
+ for(let i=0;i<27;i++){const bulb=make('i');bulb.style.top=(6+12*Math.sin(i*Math.PI/13)**2)+'px';n.append(bulb)}
+ return n};
+ const line=make('strong',d.greeting);band.append(line,make('span','Tyler Nicholas Foundation'));if(christmas)band.prepend(light());main.after(band);
+ if(!home)return;
+ const hero=main.querySelector('.hero-content'),wish=mark(make('a',d.greeting+'   ↓','wish10'));wish.href='#celebration';hero?.prepend(wish);
+ const section=mark(make('section','','special10 '+d.theme));section.id='celebration';section.setAttribute('aria-labelledby','greeting-title');
+ const layout=make('div','','wrap inner10'),art=make('div','','art10'),msg=make('div','','letter10');
+ const heading=make('h2',d.greeting);heading.id='greeting-title';
+ art.append(make('div','Tyler Nicholas Foundation','tag10'),heading);
+ if(christmas){const tree=make('img');tree.src='/assets/tnf-fir.svg';tree.alt='';tree.width=380;tree.height=395;art.append(tree);section.append(light())}
+ else art.append(make('div',d.theme==='valentine'?'♡':'✦','sigil10'));
+ const prose=make('div');para(prose,d.dedication);msg.append(prose);
+ if(d.signer){
+ const signature=make('div','','sender10'),person=make('div');
+ if(['man','woman'].includes(d.icon)){const face=make('img');face.src='/assets/tnf-about/profile-'+d.icon+'.webp';face.alt='';face.width=64;face.height=64;face.onerror=()=>face.remove();signature.append(face)}
+ person.append(make('strong',d.signer),make('span',d.office),make('span','Tyler Nicholas Foundation'));signature.append(person);msg.append(signature)
+ }
+ layout.append(art,msg);section.append(layout);main.querySelector('.hero').after(section);
+ if(location.hash==='#celebration')section.scrollIntoView()
+}
+render();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&day()!==last)render()});
+setInterval(()=>{if(day()!==last)render()},60000);
+const endpoint=new URL('https://agdrqqqxajuippcfzcza.supabase.co/rest/v1/tnf_published_content');
+endpoint.search=new URLSearchParams({kind:'eq.section',language:'eq.en',slug:'in.(chairman,chairman-s-message,chairmans-message,message-from-the-founder-chairman)',select:'body',order:'published_at.desc',limit:'1'});
+fetch(endpoint,{headers:{apikey:'sb_publishable_Urm-4JzpUyIOPCZUDeigFQ_jPyBj9mt'},credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(6000)}).then(r=>r.ok?r.json():[]).then(rows=>{
+ const config=rows[0]?.body?.welcome10;if(!config)return;
+ settings=Object.fromEntries(Object.entries(initial).map(([k,v])=>[k,typeof config[k]==='string'?config[k]:v]));render()
+}).catch(()=>{});
 })();
