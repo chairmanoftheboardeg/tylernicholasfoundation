@@ -63,3 +63,11 @@
  .loader,.tnf-nav-slot,[data-tnf-component],.story-back,.story-share,.story-more,.press-index,.story-art,.back-top,#tnf-season,.story-info a,.scroll-progress{display:none!important}
  .story-banner{display:block;padding:0 0 16px}.story-page{width:100%;padding:0}.story-content{font-size:12pt;line-height:1.45;margin:20px auto}.story-page h1{font-size:28pt}.story-content h2{break-after:avoid}
 }
+.share10{margin:42px 0 0;padding:24px clamp(16px,4vw,34px);background:#f3f7ee;border-radius:18px}
+.share10 h2{font-size:23px;margin:0 0 18px}
+.share-tools10,.channels10,.qrbox10:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.share-tools10 button{background:white;color:#274329;font:inherit;font-size:15px;font-weight:650;padding:8px 16px;border:1px solid #d5e3c8;border-radius:30px}
+.share-tools10 button:first-child,.share-tools10 button:hover{background:#416d25;color:white}
+.channels10,.qrbox10{margin-top:17px;gap:10px 19px}.qrbox10 canvas{width:170px;max-width:100%;height:auto}
+.share10 textarea{width:100%}.share10 p:empty{display:none}
+@media print{.share10{display:none}}

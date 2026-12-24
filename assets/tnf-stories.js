@@ -57,7 +57,7 @@ function detail(r,rows){
  head.append(el('div',meta(r),'eyebrow'),title);
  if(r.summary)head.append(summary);
  const by=el('div','','story-by'),mark=image(r.logo||'/assets/tnf-home/mark.png','');
- if(mark)by.append(mark);
+ if(mark){if(r.logo)mark.addEventListener('error',()=>by.prepend(image('/assets/tnf-home/mark.png','')));by.append(mark)}
  by.append(el('strong',r.author||'Tyler Nicholas Foundation'));
  if(kind==='article'){
  const words=[r.summary,r.description,...r.sections.map(s=>s.text)].join(' ').trim().split(/\s+/).length;
@@ -91,13 +91,29 @@ function detail(r,rows){
  const link=anchor(str(s.link_label)||'Learn more',s.link,s.type==='cta'?'story-action':'link');if(link)body.append(link)
  }
  if(kind==='programme'){const site=anchor('Visit programme website ↗',r.b.website||r.b.url||r.b.link,'story-action');if(site)body.append(site)}
- const share=el('div','','story-share'),url=new URL(dest(r),location.origin).href,u=encodeURIComponent(url),subject=encodeURIComponent(r.title);
- const copy=el('button','Copy link'),status=el('p');status.setAttribute('role','status');
- copy.onclick=async()=>{try{await navigator.clipboard.writeText(url);status.textContent='Link copied.'}catch{status.textContent=url}};
- const mail=el('a','Email');mail.href='mailto:?subject='+subject+'&body='+u;
- share.append(el('strong','Share'),copy,mail);
- for(const [label,path] of [['WhatsApp','https://wa.me/?text='+subject+'%20'+u],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+u],['LinkedIn','https://www.linkedin.com/sharing/share-offsite/?url='+u]])share.append(anchor(label,path));
- const print=el('button','Print');print.onclick=()=>window.print();share.append(print);body.append(share,status,anchor('Get Foundation updates →','/newsletter/','story-more'));
+ const share=el('section','','share10'),url=new URL(dest(r),location.origin).href,u=encodeURIComponent(url),subject=encodeURIComponent(r.title);
+ const controls=el('div','','share-tools10'),status=el('p'),channels=el('div','','channels10');status.setAttribute('role','status');
+ const caption=[r.title,kind==='event'?dateRange(r):'',url].filter(Boolean).join('\n');
+ const action=(title,fn)=>{const b=el('button',title);b.type='button';b.onclick=fn;controls.append(b);return b};
+ const copy=async value=>{try{await navigator.clipboard.writeText(value);status.textContent='Copied to clipboard.'}catch{const field=el('textarea');field.readOnly=true;field.value=value;status.replaceChildren(field);field.select()}};
+ if(navigator.share)action('Share ↗',async()=>{try{await navigator.share({title:r.title,text:r.title,url})}catch(e){if(e.name!=='AbortError')await copy(url)}});
+ action('Copy link',()=>copy(url));action('Copy caption',()=>copy(caption));
+ const box=el('div','','qrbox10');box.hidden=true;
+ const qrButton=action('QR code',async()=>{
+ if(box.firstChild){box.hidden=!box.hidden;qrButton.setAttribute('aria-expanded',String(!box.hidden));return}
+ try{
+ const {default:make}=await import('./tnf-qr.js');const code=make(0,'M');code.addData(url);code.make();
+ const n=code.getModuleCount(),canvas=el('canvas');canvas.width=canvas.height=(n+8)*18;const c=canvas.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,canvas.width,canvas.height);c.fillStyle='#173b27';
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(code.isDark(i,j))c.fillRect((j+4)*18,(i+4)*18,18,18);
+ const a=el('a','Download QR code ↓');a.href=canvas.toDataURL();a.download='TNF-'+r.slug+'.png';canvas.setAttribute('aria-label','Scan to open '+r.title);box.replaceChildren(canvas,a);box.hidden=false;qrButton.setAttribute('aria-expanded','true')
+ }catch{status.textContent='QR code unavailable. You can still copy the link.'}
+ });
+ qrButton.setAttribute('aria-expanded','false');action('Print',()=>window.print());
+ const mail=el('a','Email');mail.href='mailto:?subject='+subject+'&body='+encodeURIComponent(caption);
+ for(const [label,path] of [['WhatsApp','https://wa.me/?text='+encodeURIComponent(caption)],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+u],['LinkedIn','https://www.linkedin.com/sharing/share-offsite/?url='+u]])channels.append(anchor(label+' ↗',path));
+ channels.append(mail);share.append(el('h2','Share this '+badgeName()),controls,channels,box,status);
+ function badgeName(){return kind==='article'?'story':kind}
+ body.append(share,anchor('Get Foundation updates →','/newsletter/','story-more'));
  article.append(body);
  const more=rows.filter(x=>x.slug!==r.slug).slice(0,2);
  if(more.length){const related=el('section','','press-index');related.append(el('h2','More '+names[mode].toLowerCase()),...more.map(row));article.append(related)}
@@ -117,6 +133,11 @@ async function loadStories(){
  if(match)return detail(match,rows);
  const missing=selected?'This post is unavailable. ':'';
  if(program){
+ for(const [id,aliases] of Object.entries({foodshare:['foodshare','food-share-seychelles','foodshare-seychelles'],snmun:['snmun','seychelles-national-model-united-nations'],pulse:['pulse','project-pulse']})){
+ const post=rows.find(x=>aliases.includes(x.slug)),node=document.getElementById(id);if(!post||!node)continue;
+ const img=node.querySelector('img');if(img&&validURL(post.logo)){const prev=img.src;img.onerror=()=>{img.onerror=null;img.src=prev};img.src=validURL(post.logo);img.alt=post.title}
+ for(const a of node.querySelectorAll('a[href^="/#"]'))a.href=dest(post);
+ }
  const extra=rows.filter(r=>!['foodshare','food-share-seychelles','foodshare-seychelles','snmun','seychelles-national-model-united-nations','pulse','project-pulse'].includes(r.slug));
  status.textContent=missing;list.replaceChildren(...extra.map(row));$('#additional-programmes').hidden=$('#additional-programmes-link').hidden=!(extra.length||selected);
  if(location.hash==='#additional-programmes')$('#additional-programmes').scrollIntoView();return

@@ -1,0 +1,28 @@
+#tnf-season.greeting10,.special10{position:relative;background:#133727;color:#fff;overflow:hidden;isolation:isolate}
+#tnf-season.greeting10{padding:46px 6% 30px;display:grid;text-align:center;gap:5px;border-bottom:1px solid #b6d59850}
+.greeting10 strong{font-size:clamp(19px,2vw,26px);letter-spacing:-.04em;color:#f3dfae}
+.greeting10 span{font-size:13px}
+.strand10{height:46px;position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around;pointer-events:none}
+.strand10 i{position:relative;width:7px;height:10px;border-radius:6px;background:#fce3a1;box-shadow:0 0 9px 3px #ffd57675,0 0 28px 6px #f6c87454}
+.strand10 i:before{content:"";position:absolute;bottom:100%;width:1px;left:3px;height:22px;background:#a0ae78}
+.strand10 i:nth-child(3n){background:#c8efac;box-shadow:0 0 12px 4px #b3e18a70}
+.strand10 i:nth-child(4n){background:white}
+.hero a.wish10{display:inline-block;color:#fff4cc;border-bottom:1px solid #e2cd8e;text-decoration:none;padding:7px 0;margin-bottom:18px;font-size:clamp(14px,1.3vw,18px);font-weight:700}
+#celebration{scroll-margin-top:95px;background:radial-gradient(ellipse at 15% 50%,#285637,transparent 52%),#103423}
+#celebration .inner10{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);align-items:center;gap:6%;padding-block:clamp(65px,7vw,110px)}
+.art10{text-align:center}
+.art10 .tag10{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#d1e6ba}
+#celebration h2{font-size:clamp(36px,4.4vw,66px);letter-spacing:-.055em;line-height:1.06;color:#fff8df;margin:18px auto;text-wrap:balance}
+#celebration .art10 img{display:block;width:min(95%,410px);height:auto;margin:auto}
+#celebration .letter10 p{font-size:clamp(16px,1.2vw,19px);font-weight:400;line-height:1.72;color:#f4f8f0;margin:0 0 1em;white-space:pre-line}
+#celebration .letter10 p:first-child{font-size:clamp(18px,1.45vw,22px);letter-spacing:-.012em}
+.sender10{display:flex;align-items:center;gap:16px;margin-top:22px}
+.sender10 img{border-radius:50%;background:#edf5de;object-fit:cover;flex:none}
+.sender10 span,.sender10 strong{display:block;line-height:1.6}
+.sender10 span{font-size:13px;color:#deebd6}.sender10 strong{font-size:18px;color:#ffe5a7}
+.sigil10{font:112px Georgia;color:#f5ddaa}
+.languages10{display:flex;gap:6px;margin:0 0 21px}
+.languages10 button{padding:9px 18px;color:#365c24;background:white;border:1px solid #c5d7b9;border-radius:24px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.languages10 button[aria-pressed=true]{background:#416d25;color:white;border-color:#416d25}
+@media(max-width:760px){#celebration .inner10{grid-template-columns:1fr;gap:16px;padding-block:64px 48px}#celebration .art10 img{width:190px}.strand10 i:nth-child(even){display:none}.sender10 img{width:52px;height:52px}}
+@media print{#tnf-season.greeting10,.strand10,.wish10,.languages10{display:none}}
