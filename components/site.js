@@ -66,6 +66,10 @@ const day=()=>new Date(Date.now()+14400000).toISOString().slice(0,10);
 function render(){
  const d=settings,today=day(),active=['christmas','valentine','event'].includes(d.theme)&&today>=d.start&&today<=d.end,christmas=active&&d.theme==='christmas';
  last=today;
+ document.documentElement.classList.toggle('noel14',christmas);
+ if(christmas&&!document.getElementById('noel-style14')){
+ const css=document.createElement('link');css.id='noel-style14';css.rel='stylesheet';css.href='/assets/noel.css';document.head.append(css)
+ }
  document.querySelectorAll('[data-tidings]').forEach(n=>n.remove());
  const mark=n=>{n.dataset.tidings='';return n};
  if(home){
@@ -89,7 +93,7 @@ function render(){
  const n=make('div','','strand10');n.setAttribute('aria-hidden','true');
  for(let i=0;i<27;i++){const bulb=make('i');bulb.style.top=(6+12*Math.sin(i*Math.PI/13)**2)+'px';n.append(bulb)}
  return n};
- const line=make('strong',d.greeting);band.append(line,make('span','Tyler Nicholas Foundation'));if(christmas)band.prepend(light());main.after(band);
+ const line=make('strong',d.greeting);band.append(line,make('span','Tyler Nicholas Foundation'));if(christmas)band.prepend(light());if(christmas&&!home){const link=make('a','Read Mikel Marie’s Christmas message');link.href='/#celebration';band.append(link)}main.after(band);
  if(!home)return;
  const hero=main.querySelector('.hero-content'),wish=mark(make('a',d.greeting+'   ↓','wish10'));wish.href='#celebration';hero?.prepend(wish);
  const section=mark(make('section','','special10 '+d.theme));section.id='celebration';section.setAttribute('aria-labelledby','greeting-title');

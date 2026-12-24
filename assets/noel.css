@@ -1,0 +1,12 @@
+html.noel14 .tnf-nav-slot:after{content:"";position:absolute;top:100%;left:0;width:100%;height:32px;background:url(/assets/garland.svg) top center repeat-x; background-size:300px 32px;pointer-events:none}
+html.noel14 .tnf-header .brand{position:relative}
+html.noel14 .tnf-header .brand:after{content:"";position:absolute;top:0;right:-8px;width:37px;height:29px;pointer-events:none;transform:rotate(19deg);background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 32'%3E%3Cpath d='M3 23Q7 -7 26 3Q33 7 37 16L24 10L29 22Z' fill='%23b83f31'/%3E%3Cg fill='white' stroke='%23cbc9ae'%3E%3Crect x='1' y='19' width='31' height='8' rx='4'/%3E%3Ccircle cx='36' cy='16' r='5'/%3E%3C/g%3E%3C/svg%3E")}
+html.noel14 .greeting10{padding-inline:clamp(75px,18vw,220px)!important;min-height:150px;align-content:center}
+html.noel14 .greeting10:before,html.noel14 .greeting10:after{content:"";position:absolute;bottom:0;width:min(19%,155px);height:95%;background:center bottom/contain no-repeat url(/assets/tnf-fir.svg);pointer-events:none}
+html.noel14 .greeting10:before{left:3%}
+html.noel14 .greeting10:after{right:3%;transform:scaleX(-1)}
+html.noel14 .greeting10 strong{overflow-wrap:anywhere}
+html.noel14 .greeting10 a{color:#f3dfae;font-size:13px;text-decoration:underline;text-underline-offset:4px;margin:5px auto}
+html.noel14 main :is(.section,.press-index,.story-page,.hub12)>h2:before,html.noel14 main .wrap>h2:before,html.noel14 .hub12 section h2:before{content:"";display:inline-block;width:1.12em;height:1.2em;vertical-align:-.15em;background:center/contain no-repeat url(/assets/tnf-fir.svg);margin-right:.24em}
+@media(max-width:680px){html.noel14 .tnf-nav-slot:after{background-size:224px 24px;height:24px}html.noel14 .tnf-header .brand:after{width:30px;height:23px}html.noel14 .greeting10:before{left:0}html.noel14 .greeting10:after{right:0}}
+@media print{html.noel14 .tnf-nav-slot:after,html.noel14 .tnf-header .brand:after,html.noel14 main h2:before,html.noel14 #tnf-season{display:none!important}}

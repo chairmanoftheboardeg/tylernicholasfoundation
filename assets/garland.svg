@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 32">
+<defs>
+<radialGradient id="halo"><stop stop-color="#ffe49a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd069" stop-opacity="0"/></radialGradient>
+<g id="lamp"><circle r="12" fill="url(#halo)"/><rect x="-2" y="-7" width="4" height="4" rx="1" fill="#47694a"/><ellipse rx="3.6" ry="5.2" fill="currentColor" stroke="#b4934d" stroke-width=".6"/><ellipse cx="-1" cy="-1" rx=".8" ry="2.6" fill="#fff" opacity=".85"/></g>
+<path id="leaf" d="M0 0Q6-7 14-4Q8 3 0 0" fill="#42723d"/>
+</defs>
+<path d="M0 1Q150 28 300 1" fill="none" stroke="#355d40" stroke-width="1.2"/>
+<use href="#lamp" transform="translate(30 12) rotate(9)" color="#ffe28c"/>
+<use href="#lamp" transform="translate(70 17) rotate(-8)" color="#aed680"/>
+<use href="#lamp" transform="translate(110 20)" color="#fff8dc"/>
+<use href="#lamp" transform="translate(150 21)" color="#d05c46"/>
+<use href="#lamp" transform="translate(190 20)" color="#ffda70"/>
+<use href="#lamp" transform="translate(230 17) rotate(8)" color="#a4c97b"/>
+<use href="#lamp" transform="translate(270 12) rotate(-9)" color="#fff8dc"/>
+<g transform="translate(0 5)"><use href="#leaf"/><use href="#leaf" transform="rotate(42)"/><circle r="3" fill="#aa4435"/></g>
+<g transform="translate(300 5) scale(-1 1)"><use href="#leaf"/><use href="#leaf" transform="rotate(42)"/><circle r="3" fill="#aa4435"/></g></svg>
