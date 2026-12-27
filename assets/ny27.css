@@ -1,0 +1,40 @@
+/* New Year 2027: existing typography and colours, with gold accents. */
+.ny27{--ny-gold:#e5c37c;--ny-forest:#113429}
+.ny27 .tnf-nav-slot:after{content:"";position:absolute;top:100%;left:0;width:100%;height:19px;pointer-events:none;z-index:3;background:radial-gradient(ellipse 4px 6px at 50% 55%,#fff6d1 15%,#f3d386 50%,#ffe3a600 100%) 0 0/42px 19px repeat-x,radial-gradient(ellipse 24px 2px at 50% 0,#bfa25a 85%,transparent 95%) 0 0/42px 19px repeat-x;filter:drop-shadow(0 2px 4px #ffd47980);opacity:.85;animation:nyGlow27 3.6s ease-in-out infinite alternate}
+.ny27 .tnf-header .brand{filter:drop-shadow(0 0 6px #d0a94644)}
+.ny-bar27,.ny-footer27{position:relative;display:flex;gap:14px;align-items:center;justify-content:center;padding:18px 4% 12px;min-height:54px;color:#f6e9c7;background:linear-gradient(105deg,#153b2b,#102e25,#1e4834);font:600 13px/1.4 'Plus Jakarta Sans',Arial,sans-serif;text-align:center;isolation:isolate}
+.ny-bar27 a{color:#f8ebca;text-decoration:none;text-underline-offset:4px}
+.ny-bar27 a:hover,.ny-read27:hover{text-decoration:underline}
+.ny-motion27{margin-left:auto;background:transparent;border:1px solid #c8ad7466;color:#f5e9cb;border-radius:100px;padding:6px 12px;white-space:nowrap;font:500 11px/1.35 'Plus Jakarta Sans',Arial,sans-serif;cursor:pointer}
+.ny-motion27:focus-visible,.ny-bar27 a:focus-visible{outline:2px solid #ffe4a8;outline-offset:3px}
+.ny-star27{color:var(--ny-gold);font-size:20px;animation:nyGlow27 3s ease-in-out infinite alternate}
+.ny27 .hero{isolation:isolate}
+.ny27 .hero:after{background:linear-gradient(90deg,#0a251ddf 0%,#0d2c22bd 46%,#0a281fc4 100%),linear-gradient(0deg,#0c261960,transparent 65%)}
+.ny27 .hero-inner{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(25px,5vw,80px);align-content:center;isolation:isolate;z-index:1}
+.ny27 .hero-content{max-width:none}
+.ny27 .hero h1{font-size:clamp(40px,5.1vw,76px)}
+.ny27 .hero-content .hero-slogan{font-size:clamp(15px,1.4vw,20px)}
+.ny-panel27{position:relative;text-align:center;min-width:0;color:white;padding:40px 0;overflow:hidden}
+.ny-panel27:before,.ny-panel27:after{content:"";display:block;width:65%;height:1px;margin:auto;background:linear-gradient(90deg,transparent,#e8ca82,transparent)}
+.ny-panel27 .ny-label27{color:#f7e9c8;text-transform:uppercase;letter-spacing:.16em;font-size:clamp(11px,1.1vw,14px);font-weight:700;text-align:center;margin:20px auto 0}
+.ny-year27{font-size:clamp(105px,14.5vw,220px);font-weight:800;line-height:1.14;letter-spacing:-.085em;margin:0 .085em 8px 0;color:#f2de9e;background:linear-gradient(178deg,#fff4d1 4%,#e5c47a 35%,#fff7d8 48%,#b48a40 75%,#f2d894 93%);background-clip:text;-webkit-text-fill-color:transparent;animation:nyRise27 .9s ease-out both;filter:drop-shadow(0 5px 20px #151e1680)}
+.ny-clock27{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:395px;margin:auto}
+.ny-clock27>div{display:flex;flex-direction:column;justify-content:center;min-width:0;border:1px solid #e6c47555;background:#143429bb;padding:12px 3px;border-radius:12px}
+.ny-clock27 strong{font-size:clamp(19px,3vw,34px);font-variant-numeric:tabular-nums;color:#fbe6b4;line-height:1.15}
+.ny-clock27 span{color:#e9eadf;font-size:10px;margin-top:5px}
+.ny-panel27 .ny-zone27{margin:18px auto;color:#f5e6c5;font-size:12px;text-align:center;letter-spacing:.06em}
+.ny-read27{display:inline-block;color:#f2d899;font-size:13px;margin:0 auto 18px}
+.ny-canvas27{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.ny-footer27{padding:26px 5%;min-height:80px;font-size:16px;gap:clamp(12px,4vw,50px);border-top:1px solid #ccb16c}
+.ny-footer27 span{color:#ebc775;animation:nyGlow27 4s ease-in-out infinite alternate}
+.ny-letter27{background:#f3f7ee;padding:clamp(40px,6vw,85px) 5%;border-block:1px solid #d4cfad;color:#15271c}
+.ny-letter27 .wrap{max-width:960px;margin:auto}
+.ny-letter27 p{line-height:1.8;margin:12px 0}
+.ny-sign27{color:#416d25;font-size:18px;display:block;margin-top:22px}.ny-office27{font-size:13px}
+.ny-confetti27 .ny-bar27:before,.ny-confetti27 .ny-footer27:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 15% 22%,#efcd7e 1px,transparent 2px),radial-gradient(circle at 83% 20%,#93c963 1px,transparent 2px),radial-gradient(circle at 60% 73%,#f9e1a6 1px,transparent 2px);background-size:75px 50px,93px 80px,66px 77px;opacity:.35;animation:nyGlow27 4s ease-in-out infinite alternate}
+@keyframes nyGlow27{0%{opacity:.45}100%{opacity:1}}
+@keyframes nyRise27{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.ny-paused27 .ny-year27,.ny-paused27 .ny-star27,.ny-paused27 .ny-footer27 span,.ny-paused27 .ny-bar27:before,.ny-paused27 .ny-footer27:before,.ny-paused27 .tnf-nav-slot:after{animation:none!important}
+@media(max-width:760px){.ny27 .hero-inner{grid-template-columns:1fr;gap:14px;padding-block:44px 38px}.ny-panel27{padding:0}.ny27 .hero h1{font-size:clamp(35px,9vw,54px)}.ny-panel27 .ny-label27{margin-top:15px}.ny-year27{font-size:clamp(110px,30vw,174px)}.ny-bar27{gap:8px;font-size:12px;padding-inline:4%}.ny-motion27{padding:5px 9px;font-size:10px}.ny-clock27{gap:6px}.ny-clock27 strong{font-size:25px}.ny-footer27{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.ny27 .ny-year27,.ny27 .ny-star27,.ny27 .ny-footer27 span,.ny27 .ny-bar27:before,.ny27 .ny-footer27:before,.ny27 .tnf-nav-slot:after{animation:none!important}.ny-canvas27{display:none!important}}
+@media print{.ny-bar27,.ny-footer27,.ny-canvas27,.ny-panel27,.ny27 .tnf-nav-slot:after{display:none!important}}
